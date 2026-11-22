@@ -4,13 +4,13 @@ from app.services.llm import generate
 
 
 def extract_topic_and_queries(text_sample: str) -> dict:
-    """Ask the local LLM to extract a title and 5 search queries from document sample."""
+    """Ask the local LLM to extract a title and 2 search queries from document sample."""
     prompt = f"""Analyze this academic text snippet and return a JSON object with EXACTLY two keys:
 1. "title": A short inferred title or topic name (string).
-2. "queries": A list of 5 academic search queries for finding related papers (array of 5 strings).
+2. "queries": A list of 2 academic search queries for finding related papers (array of 2 strings).
 
 Snippet:
-{text_sample[:3000]}
+{text_sample[:2000]}
 
 Return ONLY valid JSON with no markdown wrapping or extra text."""
 
@@ -22,7 +22,7 @@ Return ONLY valid JSON with no markdown wrapping or extra text."""
         if "title" in data and "queries" in data and isinstance(data["queries"], list):
             return {
                 "title": str(data["title"]),
-                "queries": [str(q) for q in data["queries"][:5]]
+                "queries": [str(q) for q in data["queries"][:2]]
             }
     except Exception:
         pass
@@ -34,9 +34,6 @@ Return ONLY valid JSON with no markdown wrapping or extra text."""
         "title": fallback_title[:50],
         "queries": [
             fallback_title[:50],
-            "machine learning research papers",
-            "artificial intelligence academic study",
-            "neural networks state of the art",
-            "deep learning methodology"
+            "machine learning research papers"
         ]
     }

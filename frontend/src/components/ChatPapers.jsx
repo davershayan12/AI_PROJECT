@@ -96,29 +96,29 @@ export default function ChatPapers() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6 animate-fade-in">
       {/* Chat Area (3 columns) */}
-      <div className="lg:col-span-3 rounded-xl bg-surface border border-brand flex flex-col h-[700px] shadow-2xl overflow-hidden">
+      <div className="lg:col-span-3 rounded-3xl bg-slate-900/80 border border-slate-800 flex flex-col h-[700px] shadow-2xl overflow-hidden backdrop-blur-2xl">
         {/* Chat Header */}
-        <div className="p-4 bg-base border-b border-brand/40 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="size-8 rounded-lg bg-surface border border-brand flex items-center justify-center text-accent">
-              <Bot className="size-4" />
+        <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+          <div className="flex items-center gap-3.5">
+            <div className="size-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-accent shadow-inner">
+              <Bot className="size-5" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-text-main">Q&A Chat with Papers</h3>
-              <p className="text-xs text-accent-soft">Grounded in retrieved document context with citations</p>
+              <p className="text-xs text-accent-soft font-medium">Grounded in retrieved document context with citations</p>
             </div>
           </div>
 
           {/* Toggle scope */}
-          <div className="flex items-center gap-2 bg-surface px-3 py-1.5 rounded-lg border border-brand text-xs">
+          <div className="flex items-center gap-2.5 bg-slate-900 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow-inner">
             <Layers className="size-3.5 text-accent" />
-            <span className="text-accent-soft">Include Related Papers:</span>
+            <span className="text-accent-soft font-semibold">Include Related Papers:</span>
             <button
               onClick={() => setIncludeRelated(!includeRelated)}
-              className={`px-2 py-0.5 rounded font-medium transition-colors cursor-pointer ${
-                includeRelated ? 'bg-accent text-base' : 'bg-base text-accent-soft border border-brand'
+              className={`px-2.5 py-0.5 rounded-lg font-bold transition-colors cursor-pointer text-xs ${
+                includeRelated ? 'bg-accent text-slate-950 shadow-sm' : 'bg-slate-950 text-accent-soft border border-slate-800'
               }`}
             >
               {includeRelated ? 'ON' : 'OFF'}
@@ -133,23 +133,23 @@ export default function ChatPapers() {
               key={idx}
               className={`flex gap-4 max-w-2xl ${msg.role === 'user' ? 'ml-auto flex-row-reverse' : ''}`}
             >
-              <div className={`size-8 rounded-full shrink-0 flex items-center justify-center border ${
-                msg.role === 'user' ? 'bg-accent text-base border-accent' : 'bg-surface text-accent border-brand'
+              <div className={`size-9 rounded-2xl shrink-0 flex items-center justify-center border shadow-md ${
+                msg.role === 'user' ? 'bg-accent text-slate-950 border-accent font-bold' : 'bg-slate-950 text-accent border-slate-800'
               }`}>
                 {msg.role === 'user' ? <User className="size-4" /> : <Bot className="size-4" />}
               </div>
 
-              <div className={`space-y-2 rounded-2xl p-4 text-sm leading-relaxed ${
-                msg.role === 'user' ? 'bg-accent text-base rounded-tr-none' : 'bg-base border border-brand/60 text-text-main rounded-tl-none'
+              <div className={`space-y-2 rounded-2xl p-4 text-sm leading-relaxed shadow-lg ${
+                msg.role === 'user' ? 'bg-accent text-slate-950 font-medium rounded-tr-none' : 'bg-slate-950 border border-slate-800 text-text-main rounded-tl-none'
               }`}>
                 <div className="whitespace-pre-wrap">{msg.content || (loading && idx === messages.length - 1 ? 'Thinking...' : '')}</div>
 
                 {/* Sources badges under assistant messages */}
                 {msg.role === 'assistant' && msg.sources && msg.sources.length > 0 && (
-                  <div className="pt-3 border-t border-brand/30 flex flex-wrap gap-1.5 mt-2">
-                    <span className="text-[10px] uppercase tracking-wider text-accent-soft self-center mr-1">Sources:</span>
+                  <div className="pt-3 border-t border-slate-800 flex flex-wrap gap-1.5 mt-2">
+                    <span className="text-[10px] uppercase tracking-wider text-accent-soft self-center mr-1 font-bold">Sources:</span>
                     {msg.sources.map((src, sIdx) => (
-                      <span key={sIdx} className="text-[10px] bg-surface px-2 py-0.5 rounded border border-brand text-accent-soft">
+                      <span key={sIdx} className="text-[10px] bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800 text-accent-soft font-semibold shadow-sm">
                         {src.title}
                       </span>
                     ))}
@@ -162,19 +162,19 @@ export default function ChatPapers() {
         </div>
 
         {/* Input Form */}
-        <form onSubmit={handleSend} className="p-4 bg-base border-t border-brand/40 flex items-center gap-3">
+        <form onSubmit={handleSend} className="p-4 bg-slate-950 border-t border-slate-800 flex items-center gap-3">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             disabled={loading}
             placeholder="Ask a question about your documents..."
-            className="flex-1 bg-surface border border-brand/60 rounded-xl px-4 py-3 text-sm text-text-main focus:outline-none focus:border-accent disabled:opacity-50"
+            className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3.5 text-sm text-text-main focus:outline-none focus:border-accent disabled:opacity-50 shadow-inner"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="size-11 rounded-xl bg-accent text-base flex items-center justify-center hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer shadow-lg shadow-accent/20 shrink-0"
+            className="size-12 rounded-xl bg-accent text-slate-950 flex items-center justify-center hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer shadow-lg shadow-accent/25 shrink-0 font-bold"
           >
             <Send className="size-4" />
           </button>
@@ -182,13 +182,13 @@ export default function ChatPapers() {
       </div>
 
       {/* Sidebar Info (1 column) */}
-      <div className="rounded-xl bg-surface border border-brand p-6 shadow-xl space-y-6 h-fit">
-        <h3 className="text-sm font-bold text-text-main border-b border-brand/30 pb-3 flex items-center gap-2">
+      <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 shadow-2xl space-y-6 h-fit backdrop-blur-2xl">
+        <h3 className="text-sm font-bold text-text-main border-b border-slate-800 pb-3 flex items-center gap-2">
           <BookOpen className="size-4 text-accent" />
           <span>RAG Guidelines</span>
         </h3>
 
-        <div className="space-y-4 text-xs text-accent-soft leading-relaxed">
+        <div className="space-y-4 text-xs text-accent-soft leading-relaxed font-medium">
           <p>
             <strong className="text-text-main">Strict Grounding:</strong> Answers are derived solely from retrieved document chunks.
           </p>
@@ -196,7 +196,7 @@ export default function ChatPapers() {
             <strong className="text-text-main">Citations:</strong> Responses include inline citations and source tags referencing ChromaDB chunks.
           </p>
           <p>
-            <strong className="text-text-main">CPU Optimized:</strong> Context is kept to top 3–5 chunks for fast local inference via Ollama (`qwen3:4b`).
+            <strong className="text-text-main">Optimized:</strong> Context is kept to top 3–5 chunks for fast local inference.
           </p>
         </div>
       </div>

@@ -54,7 +54,8 @@ async def upload_document(file: UploadFile = File(...)):
             "filename": file.filename,
             "title": extraction["title"],
             "queries": extraction["queries"],
-            "chunk_count": len(chunks)
+            "chunk_count": len(chunks),
+            "text": text
         }
     except HTTPException as he:
         raise he

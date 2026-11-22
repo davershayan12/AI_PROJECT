@@ -40,3 +40,18 @@ def get_user_doc_centroid(doc_id: str) -> list[float]:
 
     centroid = np.mean(arr, axis=0)
     return centroid.tolist()
+
+
+def get_user_doc_text(doc_id: str) -> str:
+    """Retrieve full document text by concatenating its stored chunks."""
+    try:
+        results = _collection.get(
+            where={"doc_id": doc_id},
+            include=["documents"]
+        )
+        docs = results.get("documents", [])
+        if not docs:
+            return ""
+        return " ".join(docs)
+    except Exception:
+        return ""

@@ -9,5 +9,5 @@ def test_extract_topic_and_queries(mock_generate):
 
     result = extract_topic_and_queries("This paper explores deep learning and transformers in computer vision.")
     assert result["title"] == "Deep Learning in Vision"
-    assert len(result["queries"]) == 5
+    assert len(result["queries"]) == 2
     assert "computer vision transformers" in result["queries"]

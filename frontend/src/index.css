@@ -1,16 +1,50 @@
 @import "tailwindcss";
 
 @theme {
-  --color-base: #140A0E;
-  --color-surface: #3A1620;
-  --color-brand: #7A2F3E;
-  --color-accent-soft: #C9817A;
-  --color-text-main: #F3DCCB;
-  --color-accent: #E0652F;
+  --color-base: #070b14;
+  --color-surface: #0f172a;
+  --color-surface-hover: #1e293b;
+  --color-brand: #1e293b;
+  --color-border: #334155;
+  --color-accent-soft: #94a3b8;
+  --color-text-main: #f8fafc;
+  --color-accent: #38bdf8;
+  --color-indigo: #6366f1;
+  --color-emerald: #34d399;
 }
 
 body {
   background-color: var(--color-base);
   color: var(--color-text-main);
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.07) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(99, 102, 241, 0.07) 0%, transparent 40%);
+  background-attachment: fixed;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #070b14;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
 }
