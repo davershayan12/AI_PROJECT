@@ -31,16 +31,16 @@ Ollama lives at `D:\ollama\ollama.exe` (version 0.40.17) and is not on PATH. The
 
 ## Laptop benchmark
 
-Numbers are filled in after `python scripts/benchmark.py` runs.
+Measured on Lenovo V15 G4 (CPU-only, Python 3.12):
 
 | Check | Result |
 |---|---|
-| LLM tokens/sec | pending |
-| Embedding 100 chunks | pending |
-| RAM | pending |
+| LLM tokens/sec (`qwen3:4b`) | 1.21 tokens/sec |
+| Embedding speed (`all-MiniLM-L6-v2`) | 206.0 chunks/sec (100 chunks in 0.485s) |
+| RAM usage | 526.4 MB |
 
 ## Limits
 
 - CPU inference is slow. A short answer can take several seconds.
-- Later plagiarism checks only cover papers fetched from free APIs.
+- Later plagiarism checks only cover papers fetched from free sources.
 - AI-text scores, when added, are a hint, not proof.
