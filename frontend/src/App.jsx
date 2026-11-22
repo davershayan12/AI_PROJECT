@@ -1,22 +1,48 @@
-import React from 'react'
-import { Activity, Database, Cpu } from 'lucide-react'
+import React, { useState } from 'react'
+import { Activity, Database, Cpu, BookOpen, ShieldAlert } from 'lucide-react'
 import RelatedPapers from './components/RelatedPapers'
+import PlagiarismChecker from './components/PlagiarismChecker'
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState('related')
+
   return (
     <div className="min-h-dvh bg-base text-text-main flex flex-col justify-between p-6 md:p-12">
       {/* Header */}
-      <header className="max-w-5xl mx-auto w-full flex items-center justify-between border-b border-brand/40 pb-4 mb-8">
+      <header className="max-w-5xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between border-b border-brand/40 pb-4 mb-8 gap-4">
         <div className="flex items-center gap-3">
           <div className="size-10 rounded-lg bg-surface border border-brand flex items-center justify-center text-accent shadow-lg">
             <Activity className="size-5" />
           </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight text-text-main">ResearchRadar</h1>
-            <p className="text-xs text-accent-soft">Phase 1 — Related Paper Finder</p>
+            <p className="text-xs text-accent-soft">Phase 1 & 2 — Academic Intelligence & Plagiarism Suite</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 text-xs bg-surface px-3 py-1.5 rounded-full border border-brand/50 text-accent-soft">
+
+        {/* Navigation Tabs */}
+        <div className="flex items-center gap-2 bg-surface p-1.5 rounded-xl border border-brand/60">
+          <button
+            onClick={() => setActiveTab('related')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+              activeTab === 'related' ? 'bg-accent text-base font-semibold shadow-md' : 'text-accent-soft hover:text-text-main'
+            }`}
+          >
+            <BookOpen className="size-4" />
+            <span>Related Papers</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('plagiarism')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+              activeTab === 'plagiarism' ? 'bg-accent text-base font-semibold shadow-md' : 'text-accent-soft hover:text-text-main'
+            }`}
+          >
+            <ShieldAlert className="size-4" />
+            <span>Plagiarism & AI Check</span>
+          </button>
+        </div>
+
+        <div className="hidden lg:flex items-center gap-2 text-xs bg-surface px-3 py-1.5 rounded-full border border-brand/50 text-accent-soft">
           <Cpu className="size-3.5 text-accent" />
           <span>Local CPU Mode</span>
         </div>
@@ -24,7 +50,8 @@ export default function App() {
 
       {/* Main Content */}
       <main className="max-w-5xl mx-auto w-full flex-grow">
-        <RelatedPapers />
+        {activeTab === 'related' && <RelatedPapers />}
+        {activeTab === 'plagiarism' && <PlagiarismChecker />}
       </main>
 
       {/* Footer */}
