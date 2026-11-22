@@ -1,8 +1,9 @@
 import React, { useState } from 'react'
-import { Activity, Database, Cpu, BookOpen, ShieldAlert, MessageSquare } from 'lucide-react'
+import { Activity, Database, Cpu, BookOpen, ShieldAlert, MessageSquare, Settings } from 'lucide-react'
 import RelatedPapers from './components/RelatedPapers'
 import PlagiarismChecker from './components/PlagiarismChecker'
 import ChatPapers from './components/ChatPapers'
+import SettingsView from './components/SettingsView'
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('related')
@@ -17,15 +18,15 @@ export default function App() {
           </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight text-text-main">ResearchRadar</h1>
-            <p className="text-xs text-accent-soft">Phase 1, 2 & 3 — Papers, Plagiarism & Q&A Suite</p>
+            <p className="text-xs text-accent-soft">Phase 1, 2, 3 & 4 — Complete Academic Intelligence Suite</p>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 bg-surface p-1.5 rounded-xl border border-brand/60">
+        <div className="flex items-center gap-1 bg-surface p-1.5 rounded-xl border border-brand/60 overflow-x-auto max-w-full">
           <button
             onClick={() => setActiveTab('related')}
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer shrink-0 ${
               activeTab === 'related' ? 'bg-accent text-base font-semibold shadow-md' : 'text-accent-soft hover:text-text-main'
             }`}
           >
@@ -34,7 +35,7 @@ export default function App() {
           </button>
           <button
             onClick={() => setActiveTab('plagiarism')}
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer shrink-0 ${
               activeTab === 'plagiarism' ? 'bg-accent text-base font-semibold shadow-md' : 'text-accent-soft hover:text-text-main'
             }`}
           >
@@ -43,12 +44,21 @@ export default function App() {
           </button>
           <button
             onClick={() => setActiveTab('chat')}
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer shrink-0 ${
               activeTab === 'chat' ? 'bg-accent text-base font-semibold shadow-md' : 'text-accent-soft hover:text-text-main'
             }`}
           >
             <MessageSquare className="size-4" />
             <span>Chat & Q&A</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('settings')}
+            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer shrink-0 ${
+              activeTab === 'settings' ? 'bg-accent text-base font-semibold shadow-md' : 'text-accent-soft hover:text-text-main'
+            }`}
+          >
+            <Settings className="size-4" />
+            <span>Settings</span>
           </button>
         </div>
 
@@ -63,6 +73,7 @@ export default function App() {
         {activeTab === 'related' && <RelatedPapers />}
         {activeTab === 'plagiarism' && <PlagiarismChecker />}
         {activeTab === 'chat' && <ChatPapers />}
+        {activeTab === 'settings' && <SettingsView />}
       </main>
 
       {/* Footer */}
