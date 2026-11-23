@@ -6,29 +6,21 @@ from app.main import app
 client = TestClient(app)
 
 
-def test_ai_signal_disclaimer():
+def test_compute_ai_signal_human_text():
     from app.services.plagiarism import compute_ai_signal
-    signal = compute_ai_signal("This is a sample text for AI detection testing.")
-    assert "score" in signal
-    assert "disclaimer" in signal
-    assert isinstance(signal["score"], float)
+    human = "We ran the experiment twice because the first batch of sensors kept dropping readings. The second run was cleaner and showed temperature climbing faster than expected."
+    res = compute_ai_signal(human, model_name="fast")
+    assert res["score"] < 0.40
+    assert res["label"] == "Low"
 
 
-@patch("app.routers.plagiarism.check_plagiarism")
-def test_plagiarism_router_endpoint(mock_check):
-    mock_check.return_value = {
-        "overall_similarity": 12.5,
-        "flagged_chunks": [],
-        "sources": [],
-        "ai_indicator": {"score": 0.2, "label": "Low", "disclaimer": "test"},
-        "total_chunks_checked": 5
-    }
-
-    response = client.post(
-        "/api/plagiarism/check",
-        json={"doc_id": "doc-1", "text": "Some test text for plagiarism checking.", "queries": ["test"]}
-    )
+def test_plagiarism_request_with_model():
+    response = client.post("/api/plagiarism/check", json={
+        "text": "Short test passage for AI detection.",
+        "model_name": "fast",
+        "queries": ["test"]
+    })
     assert response.status_code == 200
     data = response.json()
-    assert data["overall_similarity"] == 12.5
     assert "ai_indicator" in data
+    assert data["ai_indicator"].get("model_used") == "fast"
