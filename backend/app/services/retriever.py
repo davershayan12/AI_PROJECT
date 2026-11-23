@@ -33,13 +33,20 @@ def _get_cached(query: str) -> list[dict] | None:
         row = cursor.fetchone()
         conn.close()
         if row:
-            return json.loads(row[0])
+            data = json.loads(row[0])
+            # Empty results are NOT cached permanently, so a failed fetch never poisons a query.
+            if isinstance(data, list) and len(data) == 0:
+                return None
+            return data
     except Exception:
         pass
     return None
 
 
 def _set_cache(query: str, papers: list[dict]):
+    # Never cache an empty list — that would permanently silence future retries.
+    if isinstance(papers, list) and len(papers) == 0:
+        return
     try:
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()

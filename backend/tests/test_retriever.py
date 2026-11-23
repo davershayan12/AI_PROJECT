@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import patch, MagicMock
-from app.services.retriever import fetch_papers
+from app.services.retriever import fetch_papers, _get_cached, _set_cache
 
 
 @patch("app.services.retriever.httpx.Client")
@@ -30,3 +30,11 @@ def test_fetch_papers_caching_and_parsing(mock_client_cls):
     assert "Transformer" in papers[0]["abstract"]
     assert papers[0]["year"] == "2017"
     assert papers[0]["url"] == "http://arxiv.org/abs/1706.03762"
+
+
+def test_empty_results_are_not_cached_forever():
+    """A failed/empty fetch must not poison the cache, or that query never retries."""
+    q = "poison-canary-query"
+    _set_cache(f"openalex:{q}", [])
+    # Empty lists must be treated as a miss so the next run retries the API.
+    assert _get_cached(f"openalex:{q}") is None
