@@ -201,3 +201,22 @@ npm notice run vite --host 127.0.0.1
       at JSXParserMixin.parseSubscripts (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8092:19)
       at JSXParserMixin.parseExprSubscripts (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8083:17)
       at JSXParserMixin.parseUpdate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8064:21)
+2:28:20 AM [vite] Internal server error: Failed to resolve import "./components/WorkspaceOverview" from "src/App.jsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: D:/github/SCD__PROJECT/frontend/src/App.jsx:8:30
+  23 |  import SettingsView from "./components/SettingsView";
+  24 |  import LandingPage from "./components/LandingPage";
+  25 |  import WorkspaceOverview from "./components/WorkspaceOverview";
+     |                                 ^
+  26 |  const tabs = [
+  27 |    { id: "home", label: "Home", icon: House },
+      at TransformPluginContext._formatLog (file:///D:/github/SCD__PROJECT/frontend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42852:41)
+      at TransformPluginContext.error (file:///D:/github/SCD__PROJECT/frontend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42849:16)
+      at normalizeUrl (file:///D:/github/SCD__PROJECT/frontend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40826:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async file:///D:/github/SCD__PROJECT/frontend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40945:37
+      at async Promise.all (index 10)
+      at async TransformPluginContext.transform (file:///D:/github/SCD__PROJECT/frontend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:40872:7)
+      at async EnvironmentPluginContainer.transform (file:///D:/github/SCD__PROJECT/frontend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:42647:18)
+      at async loadAndTransform (file:///D:/github/SCD__PROJECT/frontend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:36059:27)
+      at async viteTransformMiddleware (file:///D:/github/SCD__PROJECT/frontend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:37556:24)

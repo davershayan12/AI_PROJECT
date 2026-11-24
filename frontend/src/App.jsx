@@ -1,13 +1,15 @@
 import React, { useState } from 'react'
-import { Activity, Database, BookOpen, ShieldAlert, MessageSquare, Settings, FileText, Trash2, House } from 'lucide-react'
+import { Activity, Database, BookOpen, ShieldAlert, MessageSquare, Settings, FileText, Trash2, House, Search, ArrowUpRight, LayoutDashboard } from 'lucide-react'
 import RelatedPapers from './components/RelatedPapers'
 import PlagiarismChecker from './components/PlagiarismChecker'
 import ChatPapers from './components/ChatPapers'
 import SettingsView from './components/SettingsView'
 import LandingPage from './components/LandingPage'
+import WorkspaceOverview from './components/WorkspaceOverview'
 
 const tabs = [
   { id: 'home', label: 'Home', icon: House },
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'related', label: 'Find papers', icon: BookOpen },
   { id: 'plagiarism', label: 'Similarity check', icon: ShieldAlert },
   { id: 'chat', label: 'Document chat', icon: MessageSquare },
@@ -21,72 +23,37 @@ export default function App() {
   return (
     <div className={`${activeTab === 'home' ? 'min-h-dvh bg-base text-text-main flex flex-col' : 'workspace-shell min-h-dvh flex flex-col text-white'} selection:bg-accent selection:text-slate-950`}>
       {activeTab !== 'home' && <video className="workspace-bg-video" autoPlay muted loop playsInline aria-hidden="true"><source src="https://cdn.jiro.build/Kelo/Hero%202%20Video.mp4" type="video/mp4" /></video>}
-      {activeTab !== 'home' && <header className="border-b border-slate-800 bg-base px-4 py-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-accent flex items-center justify-center text-slate-950">
-              <Activity className="size-5" aria-hidden="true" />
+      {activeTab === 'home' ? <LandingPage onLaunch={setActiveTab} /> : (
+        <div className="workspace-app">
+          <aside className="workspace-sidebar">
+            <button type="button" className="workspace-brand" onClick={() => setActiveTab('home')}><span><Activity size={17} /></span><b>ResearchRadar</b></button>
+            <p className="workspace-nav-label">WORKSPACE</p>
+            <nav aria-label="Research tools" className="workspace-nav">
+              {tabs.filter(({ id }) => id !== 'home').map(({ id, label, icon: Icon }) => (
+                <button key={id} type="button" onClick={() => setActiveTab(id)} aria-current={activeTab === id ? 'page' : undefined}>
+                  <Icon size={15} aria-hidden="true" />{label}
+                </button>
+              ))}
+            </nav>
+            <div className="workspace-documents"><p className="workspace-nav-label">YOUR DOCUMENTS</p>
+              {sharedDoc ? <div className="workspace-document"><FileText size={14} /><span title={sharedDoc.filename || sharedDoc.title}>{sharedDoc.filename || sharedDoc.title}</span><button type="button" onClick={() => setSharedDoc(null)} aria-label="Clear active paper"><Trash2 size={13} /></button></div> : <button type="button" className="workspace-add-paper" onClick={() => setActiveTab('related')}><FileText size={14} />Add a paper</button>}
             </div>
-            <div>
-              <h1 className="text-lg font-bold text-balance leading-tight">ResearchRadar</h1>
-              <p className="text-sm text-accent-soft text-pretty">Research tools for your papers</p>
-            </div>
-          </div>
-
-          <nav aria-label="Research tools" className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-1">
-            {tabs.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setActiveTab(id)}
-                aria-current={activeTab === id ? 'page' : undefined}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                  activeTab === id
-                    ? 'bg-slate-700 text-white'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                }`}
-              >
-                <Icon className="size-4" aria-hidden="true" />
-                {label}
-              </button>
-            ))}
-          </nav>
-        </div>
-      </header>}
-
-      {sharedDoc && (
-        <div className="border-b border-slate-800 bg-slate-900/70 px-4 py-3 sm:px-6">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 text-sm">
-            <div className="flex min-w-0 items-center gap-2 text-slate-300">
-              <FileText className="size-4 shrink-0 text-accent" aria-hidden="true" />
-              <span className="truncate">Active paper: <strong className="text-white">{sharedDoc.filename || sharedDoc.title}</strong></span>
-              <span className="hidden text-accent-soft sm:inline">{sharedDoc.chunk_count} text chunks indexed</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSharedDoc(null)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              <Trash2 className="size-4" aria-hidden="true" />
-              Clear paper
-            </button>
+            <button type="button" className="workspace-local" onClick={() => setActiveTab('settings')}><span />Local workspace <ArrowUpRight size={12} /></button>
+          </aside>
+          <div className="workspace-main">
+            <header className="workspace-topbar">{activeTab === 'overview' ? <label className="workspace-search"><Search size={14} /><input aria-label="Search your research" placeholder="Search your research" /></label> : <div><span>RESEARCHRADAR / WORKSPACE</span><b>{tabs.find((tab) => tab.id === activeTab)?.label}</b></div>}<button type="button" onClick={() => setActiveTab('settings')}>{activeTab === 'overview' ? 'EXAMPLE WORKSPACE' : <><Search size={14} /> Local system <span className="workspace-live-dot" /></>}</button></header>
+            {sharedDoc && <div className="workspace-active-paper"><FileText size={14} /><span>Active paper: <b>{sharedDoc.filename || sharedDoc.title}</b></span><small>{sharedDoc.chunk_count} text chunks indexed</small></div>}
+            <main className="workspace-content" key={activeTab}>
+              {activeTab === 'overview' && <WorkspaceOverview onLaunch={setActiveTab} sharedDoc={sharedDoc} />}
+              {activeTab === 'related' && <RelatedPapers sharedDoc={sharedDoc} setSharedDoc={setSharedDoc} />}
+              {activeTab === 'plagiarism' && <PlagiarismChecker sharedDoc={sharedDoc} setSharedDoc={setSharedDoc} />}
+              {activeTab === 'chat' && <ChatPapers sharedDoc={sharedDoc} />}
+              {activeTab === 'settings' && <SettingsView />}
+            </main>
+            <footer className="workspace-footer"><span>ResearchRadar · Local-first research workspace</span><span><Database size={13} /> ChromaDB · arXiv · OpenAlex</span></footer>
           </div>
         </div>
       )}
-
-      {activeTab === 'home' ? <LandingPage onLaunch={setActiveTab} /> : <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 md:py-10">
-        {activeTab === 'related' && <RelatedPapers sharedDoc={sharedDoc} setSharedDoc={setSharedDoc} />}
-        {activeTab === 'plagiarism' && <PlagiarismChecker sharedDoc={sharedDoc} setSharedDoc={setSharedDoc} />}
-        {activeTab === 'chat' && <ChatPapers sharedDoc={sharedDoc} />}
-        {activeTab === 'settings' && <SettingsView />}
-      </main>}
-
-      {activeTab !== 'home' && <footer className="border-t border-slate-800 px-4 py-5 sm:px-6">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 text-sm text-accent-soft sm:flex-row sm:items-center sm:justify-between">
-          <span>ResearchRadar · Local-first research workspace</span>
-          <span className="inline-flex items-center gap-2"><Database className="size-4 text-accent" aria-hidden="true" /> ChromaDB · arXiv · OpenAlex</span>
-        </div>
-      </footer>}
     </div>
   )
 }
