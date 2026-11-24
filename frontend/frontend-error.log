@@ -1,0 +1,203 @@
+npm notice run researchradar-frontend@0.1.0 dev
+npm notice run vite --host 127.0.0.1
+11:07:14 PM [vite] Internal server error: D:\github\SCD__PROJECT\frontend\src\components\RelatedPapers.jsx: Expected corresponding JSX closing tag for <section>. (216:6)
+
+  214 |           </div>
+  215 |         )}
+> 216 |       </div>
+      |       ^
+  217 |
+  218 |       {/* Analysis Details Card */}
+  219 |       {uploadResult && (
+  Plugin: vite:react-babel
+  File: D:/github/SCD__PROJECT/frontend/src/components/RelatedPapers.jsx:216:6
+  214|            </div>
+  215|          )}
+  216|        </div>
+     |        ^
+  217|  
+  218|        {/* Analysis Details Card */}
+      at constructor (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:369:19)
+      at JSXParserMixin.raise (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:6643:19)
+      at JSXParserMixin.jsxParseElementAt (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4744:16)
+      at JSXParserMixin.jsxParseElementAt (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4715:32)
+      at JSXParserMixin.jsxParseElement (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4766:17)
+      at JSXParserMixin.parseExprAtom (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4776:19)
+      at JSXParserMixin.parseExprSubscripts (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8079:23)
+      at JSXParserMixin.parseUpdate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8064:21)
+      at JSXParserMixin.parseMaybeUnary (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8044:23)
+      at JSXParserMixin.parseMaybeUnaryOrPrivate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7890:61)
+      at JSXParserMixin.parseExprOps (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7895:23)
+      at JSXParserMixin.parseMaybeConditional (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7872:23)
+      at JSXParserMixin.parseMaybeAssign (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7820:21)
+      at D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7784:39
+      at JSXParserMixin.allowInAnd (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9447:12)
+      at JSXParserMixin.parseMaybeAssignAllowIn (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7784:17)
+      at JSXParserMixin.parseMaybeAssignAllowInOrVoidPattern (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9514:17)
+      at JSXParserMixin.parseParenAndDistinguishExpression (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8690:28)
+      at JSXParserMixin.parseExprAtom (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8344:23)
+      at JSXParserMixin.parseExprAtom (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4781:20)
+      at JSXParserMixin.parseExprSubscripts (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8079:23)
+      at JSXParserMixin.parseUpdate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8064:21)
+      at JSXParserMixin.parseMaybeUnary (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8044:23)
+      at JSXParserMixin.parseMaybeUnaryOrPrivate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7890:61)
+      at JSXParserMixin.parseExprOps (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7895:23)
+      at JSXParserMixin.parseMaybeConditional (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7872:23)
+      at JSXParserMixin.parseMaybeAssign (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7820:21)
+      at JSXParserMixin.parseExpressionBase (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7768:23)
+      at D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7764:39
+      at JSXParserMixin.allowInAnd (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9442:16)
+      at JSXParserMixin.parseExpression (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7764:17)
+      at JSXParserMixin.parseReturnStatement (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10193:28)
+      at JSXParserMixin.parseStatementContent (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9836:21)
+      at JSXParserMixin.parseStatementLike (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9805:17)
+      at JSXParserMixin.parseStatementListItem (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9785:17)
+      at JSXParserMixin.parseBlockOrModuleBlockBody (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10368:61)
+      at JSXParserMixin.parseBlockBody (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10361:10)
+      at JSXParserMixin.parseBlock (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10349:10)
+      at JSXParserMixin.parseFunctionBody (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9116:24)
+      at JSXParserMixin.parseFunctionBodyAndFinish (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9102:10)
+      at D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10498:12
+      at JSXParserMixin.withSmartMixTopicForbiddingContext (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9424:14)
+      at JSXParserMixin.parseFunction (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10497:10)
+      at JSXParserMixin.parseExportDefaultExpression (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10963:19)
+      at JSXParserMixin.parseExport (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10884:25)
+      at JSXParserMixin.parseStatementContent (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9917:27)
+      at JSXParserMixin.parseStatementLike (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9805:17)
+      at JSXParserMixin.parseModuleItem (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9782:17)
+      at JSXParserMixin.parseBlockOrModuleBlockBody (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10368:36)
+      at JSXParserMixin.parseBlockBody (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10361:10)
+11:08:57 PM [vite] Internal server error: D:\github\SCD__PROJECT\frontend\src\components\PlagiarismChecker.jsx: Expected corresponding JSX closing tag for <section>. (312:6)
+
+  310 |           </div>
+  311 |         )}
+> 312 |       </div>
+      |       ^
+  313 |
+  314 |       {/* Report Section */}
+  315 |       {report && (
+  Plugin: vite:react-babel
+  File: D:/github/SCD__PROJECT/frontend/src/components/PlagiarismChecker.jsx:312:6
+  310|            </div>
+  311|          )}
+  312|        </div>
+     |        ^
+  313|  
+  314|        {/* Report Section */}
+      at constructor (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:369:19)
+      at JSXParserMixin.raise (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:6643:19)
+      at JSXParserMixin.jsxParseElementAt (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4744:16)
+      at JSXParserMixin.jsxParseElementAt (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4715:32)
+      at JSXParserMixin.jsxParseElement (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4766:17)
+      at JSXParserMixin.parseExprAtom (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4776:19)
+      at JSXParserMixin.parseExprSubscripts (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8079:23)
+      at JSXParserMixin.parseUpdate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8064:21)
+      at JSXParserMixin.parseMaybeUnary (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8044:23)
+      at JSXParserMixin.parseMaybeUnaryOrPrivate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7890:61)
+      at JSXParserMixin.parseExprOps (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7895:23)
+      at JSXParserMixin.parseMaybeConditional (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7872:23)
+      at JSXParserMixin.parseMaybeAssign (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7820:21)
+      at D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7784:39
+      at JSXParserMixin.allowInAnd (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9447:12)
+      at JSXParserMixin.parseMaybeAssignAllowIn (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7784:17)
+      at JSXParserMixin.parseMaybeAssignAllowInOrVoidPattern (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9514:17)
+      at JSXParserMixin.parseParenAndDistinguishExpression (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8690:28)
+      at JSXParserMixin.parseExprAtom (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8344:23)
+      at JSXParserMixin.parseExprAtom (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4781:20)
+      at JSXParserMixin.parseExprSubscripts (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8079:23)
+      at JSXParserMixin.parseUpdate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8064:21)
+      at JSXParserMixin.parseMaybeUnary (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8044:23)
+      at JSXParserMixin.parseMaybeUnaryOrPrivate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7890:61)
+      at JSXParserMixin.parseExprOps (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7895:23)
+      at JSXParserMixin.parseMaybeConditional (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7872:23)
+      at JSXParserMixin.parseMaybeAssign (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7820:21)
+      at JSXParserMixin.parseExpressionBase (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7768:23)
+      at D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7764:39
+      at JSXParserMixin.allowInAnd (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9442:16)
+      at JSXParserMixin.parseExpression (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7764:17)
+      at JSXParserMixin.parseReturnStatement (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10193:28)
+      at JSXParserMixin.parseStatementContent (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9836:21)
+      at JSXParserMixin.parseStatementLike (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9805:17)
+      at JSXParserMixin.parseStatementListItem (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9785:17)
+      at JSXParserMixin.parseBlockOrModuleBlockBody (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10368:61)
+      at JSXParserMixin.parseBlockBody (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10361:10)
+      at JSXParserMixin.parseBlock (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10349:10)
+      at JSXParserMixin.parseFunctionBody (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9116:24)
+      at JSXParserMixin.parseFunctionBodyAndFinish (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9102:10)
+      at D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10498:12
+      at JSXParserMixin.withSmartMixTopicForbiddingContext (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9424:14)
+      at JSXParserMixin.parseFunction (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10497:10)
+      at JSXParserMixin.parseExportDefaultExpression (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10963:19)
+      at JSXParserMixin.parseExport (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10884:25)
+      at JSXParserMixin.parseStatementContent (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9917:27)
+      at JSXParserMixin.parseStatementLike (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9805:17)
+      at JSXParserMixin.parseModuleItem (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9782:17)
+      at JSXParserMixin.parseBlockOrModuleBlockBody (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10368:36)
+      at JSXParserMixin.parseBlockBody (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:10361:10)
+11:12:54 PM [vite] Internal server error: D:\github\SCD__PROJECT\frontend\src\components\PlagiarismChecker.jsx: Expected corresponding JSX closing tag for <div>. (380:22)
+
+  378 |                           Matched Source: {item.source?.title}
+  379 |                         </span>
+> 380 |                       </article>
+      |                       ^
+  381 |
+  382 |                       {/* Side-by-side comparison of user passage vs matched reference text */}
+  383 |                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+  Plugin: vite:react-babel
+  File: D:/github/SCD__PROJECT/frontend/src/components/PlagiarismChecker.jsx:380:22
+  378|                            Matched Source: {item.source?.title}
+  379|                          </span>
+  380|                        </article>
+     |                        ^
+  381|  
+  382|                        {/* Side-by-side comparison of user passage vs matched reference text */}
+      at constructor (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:369:19)
+      at JSXParserMixin.raise (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:6643:19)
+      at JSXParserMixin.jsxParseElementAt (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4744:16)
+      at JSXParserMixin.jsxParseElementAt (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4715:32)
+      at JSXParserMixin.jsxParseElement (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4766:17)
+      at JSXParserMixin.parseExprAtom (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4776:19)
+      at JSXParserMixin.parseExprSubscripts (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8079:23)
+      at JSXParserMixin.parseUpdate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8064:21)
+      at JSXParserMixin.parseMaybeUnary (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8044:23)
+      at JSXParserMixin.parseMaybeUnaryOrPrivate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7890:61)
+      at JSXParserMixin.parseExprOps (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7895:23)
+      at JSXParserMixin.parseMaybeConditional (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7872:23)
+      at JSXParserMixin.parseMaybeAssign (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7820:21)
+      at D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7784:39
+      at JSXParserMixin.allowInAnd (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9447:12)
+      at JSXParserMixin.parseMaybeAssignAllowIn (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7784:17)
+      at JSXParserMixin.parseMaybeAssignAllowInOrVoidPattern (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9514:17)
+      at JSXParserMixin.parseParenAndDistinguishExpression (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8690:28)
+      at JSXParserMixin.parseExprAtom (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8344:23)
+      at JSXParserMixin.parseExprAtom (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4781:20)
+      at JSXParserMixin.parseExprSubscripts (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8079:23)
+      at JSXParserMixin.parseUpdate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8064:21)
+      at JSXParserMixin.parseMaybeUnary (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8044:23)
+      at JSXParserMixin.parseMaybeUnaryOrPrivate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7890:61)
+      at JSXParserMixin.parseExprOps (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7895:23)
+      at JSXParserMixin.parseMaybeConditional (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7872:23)
+      at JSXParserMixin.parseMaybeAssign (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7820:21)
+      at JSXParserMixin.parseFunctionBody (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9109:24)
+      at JSXParserMixin.parseArrowExpression (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9088:10)
+      at JSXParserMixin.parseParenAndDistinguishExpression (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8701:12)
+      at JSXParserMixin.parseExprAtom (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8344:23)
+      at JSXParserMixin.parseExprAtom (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:4781:20)
+      at JSXParserMixin.parseExprSubscripts (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8079:23)
+      at JSXParserMixin.parseUpdate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8064:21)
+      at JSXParserMixin.parseMaybeUnary (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8044:23)
+      at JSXParserMixin.parseMaybeUnaryOrPrivate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7890:61)
+      at JSXParserMixin.parseExprOps (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7895:23)
+      at JSXParserMixin.parseMaybeConditional (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7872:23)
+      at JSXParserMixin.parseMaybeAssign (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7820:21)
+      at D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7784:39
+      at JSXParserMixin.allowInAnd (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9447:12)
+      at JSXParserMixin.parseMaybeAssignAllowIn (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:7784:17)
+      at JSXParserMixin.parseMaybeAssignAllowInOrVoidPattern (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9514:17)
+      at JSXParserMixin.parseExprListItem (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:9191:18)
+      at JSXParserMixin.parseCallExpressionArguments (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8260:24)
+      at JSXParserMixin.parseCoverCallAndAsyncArrowHead (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8190:29)
+      at JSXParserMixin.parseSubscript (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8118:19)
+      at JSXParserMixin.parseSubscripts (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8092:19)
+      at JSXParserMixin.parseExprSubscripts (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8083:17)
+      at JSXParserMixin.parseUpdate (D:\github\SCD__PROJECT\frontend\node_modules\@babel\parser\lib\index.js:8064:21)

@@ -32,7 +32,7 @@ def generate(prompt: str, think: bool | None = None) -> str:
         "options": {"num_predict": 256},
     }
 
-    with httpx.Client(timeout=30.0) as client:
+    with httpx.Client(timeout=settings.llm_timeout_seconds) as client:
         response = client.post(url, json=payload)
         response.raise_for_status()
         data = response.json()

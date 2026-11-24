@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Settings, Cpu, Database, Server, RefreshCw, CheckCircle2, ShieldCheck } from 'lucide-react'
+import { Settings, Cpu, Database, RefreshCw, ShieldCheck } from 'lucide-react'
 
 export default function SettingsView() {
   const [config, setConfig] = useState(null)
@@ -25,72 +25,77 @@ export default function SettingsView() {
   }, [])
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
-      <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-8 md:p-10 shadow-2xl relative overflow-hidden backdrop-blur-2xl">
-        <div className="absolute -top-24 -right-24 size-56 rounded-full bg-accent/10 blur-3xl pointer-events-none" />
-
-        <div className="flex items-center justify-between border-b border-slate-800 pb-6 mb-8">
+    <div className="mx-auto max-w-5xl">
+      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
+        <div className="mb-7 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
           <div className="flex items-center gap-3.5">
-            <div className="size-12 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-accent shadow-inner">
-              <Settings className="size-6" />
+            <div className="flex size-10 items-center justify-center rounded-xl bg-slate-800 text-accent">
+              <Settings className="size-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-xl font-extrabold text-text-main">System Settings & Status</h2>
-              <p className="text-xs text-accent-soft font-medium">Local-first configuration and vector store metrics</p>
+              <h2 className="text-2xl font-bold text-text-main">System status</h2>
+              <p className="mt-1 text-sm text-accent-soft">Local model, index, and storage details</p>
             </div>
           </div>
           <button
             onClick={fetchConfig}
-            className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-accent hover:border-accent transition-colors cursor-pointer shadow-sm"
+            aria-label="Refresh system status"
+            className="flex size-10 items-center justify-center rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
           >
-            <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
           </button>
         </div>
 
         {loading ? (
-          <div className="p-16 text-center text-accent-soft">
-            <RefreshCw className="size-7 animate-spin mx-auto mb-3 text-accent" />
-            Loading system status...
+          <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-950 p-8">
+            <div className="h-4 w-40 rounded bg-slate-800" />
+            <div className="h-4 w-64 rounded bg-slate-800" />
           </div>
         ) : config ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* LLM Config */}
-            <div className="p-6 rounded-2xl bg-slate-950 border border-slate-800 space-y-3 shadow-inner">
-              <div className="flex items-center gap-2.5 text-accent font-bold text-sm">
-                <Cpu className="size-4" />
+            <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-950 p-5">
+              <div className="flex items-center gap-2.5 text-sm font-semibold text-text-main">
+                <Cpu className="size-4 text-accent" aria-hidden="true" />
                 <span>Local LLM (Ollama)</span>
               </div>
-              <div className="space-y-1.5 text-xs text-accent-soft font-mono">
-                <p>Model: <span className="text-text-main font-semibold">{config.llm_model}</span></p>
-                <p>Endpoint: <span className="text-text-main font-semibold">{config.ollama_base_url}</span></p>
-                <p>Thinking Mode: <span className="text-emerald-400 font-bold">Enabled / Speed optimized</span></p>
+              <div className="space-y-2 text-sm text-accent-soft">
+                <p>Model <span className="font-medium text-text-main">{config.llm_model}</span></p>
+                <p>Endpoint <span className="font-medium text-text-main">{config.ollama_base_url}</span></p>
+                <p>Status <span className={`font-semibold ${config.ollama_status === 'ready' ? 'text-emerald-300' : 'text-amber-300'}`}>
+                  {config.ollama_status === 'ready' ? 'Ready' : config.ollama_status === 'model_missing' ? 'Model not installed' : 'Ollama offline'}
+                </span></p>
+                <p>Thinking mode <span className="font-medium text-text-main">Off for faster responses</span></p>
+                {config.available_models?.length > 0 && (
+                  <p>Installed models <span className="font-medium text-text-main">{config.available_models.join(', ')}</span></p>
+                )}
               </div>
             </div>
 
             {/* Embeddings & Vector DB */}
-            <div className="p-6 rounded-2xl bg-slate-950 border border-slate-800 space-y-3 shadow-inner">
-              <div className="flex items-center gap-2.5 text-accent font-bold text-sm">
-                <Database className="size-4" />
+            <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-950 p-5">
+              <div className="flex items-center gap-2.5 text-sm font-semibold text-text-main">
+                <Database className="size-4 text-accent" aria-hidden="true" />
                 <span>Embeddings & Vector Store</span>
               </div>
-              <div className="space-y-1.5 text-xs text-accent-soft font-mono">
-                <p>Embedder: <span className="text-text-main font-semibold">{config.embedding_model}</span></p>
-                <p>Vector DB: <span className="text-text-main font-semibold">ChromaDB (Persistent)</span></p>
-                <p>Indexed User Chunks: <span className="text-text-main font-semibold">{config.user_docs_count}</span></p>
-                <p>Reference Chunks: <span className="text-text-main font-semibold">{config.reference_docs_count}</span></p>
+              <div className="space-y-2 text-sm text-accent-soft">
+                <p>Embeddings <span className="font-medium text-text-main">{config.embedding_model}</span></p>
+                <p>Vector store <span className="font-medium text-text-main">ChromaDB</span></p>
+                <p>User document chunks <span className="font-medium tabular-nums text-text-main">{config.user_docs_count}</span></p>
+                <p>Reference chunks <span className="font-medium tabular-nums text-text-main">{config.reference_docs_count}</span></p>
               </div>
             </div>
 
             {/* Hardware & Mode */}
-            <div className="md:col-span-2 p-6 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-inner">
+            <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-800 bg-slate-950 p-5 sm:flex-row sm:items-center md:col-span-2">
               <div className="flex items-center gap-3.5">
-                <ShieldCheck className="size-7 text-emerald-400 shrink-0" />
+                <ShieldCheck className="size-6 shrink-0 text-emerald-300" aria-hidden="true" />
                 <div>
-                  <p className="text-sm font-extrabold text-text-main">100% Free & Open-Source Academic Suite</p>
-                  <p className="text-xs text-accent-soft font-medium">No cloud APIs, no telemetry, runs entirely offline on local compute.</p>
+                  <p className="text-sm font-semibold text-text-main">Local-first research tools</p>
+                  <p className="mt-1 text-sm text-accent-soft">Document processing and chat use services installed on this computer.</p>
                 </div>
               </div>
-              <span className="text-xs font-mono bg-slate-900 px-3.5 py-1.5 rounded-xl border border-slate-800 text-accent font-bold shadow-sm">
+              <span className="rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-300">
                 {config.mode}
               </span>
             </div>
@@ -98,7 +103,7 @@ export default function SettingsView() {
         ) : (
           <p className="text-center text-accent-soft">Failed to load system settings.</p>
         )}
-      </div>
+      </section>
     </div>
   )
 }

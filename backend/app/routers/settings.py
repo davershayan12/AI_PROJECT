@@ -1,4 +1,5 @@
 import os
+import httpx
 import chromadb
 from fastapi import APIRouter
 from app.core.config import settings
@@ -22,9 +23,21 @@ def get_system_settings():
     except Exception:
         pass
 
+    ollama_status = "offline"
+    available_models = []
+    try:
+        response = httpx.get(f"{settings.ollama_base_url}/api/tags", timeout=2.0)
+        response.raise_for_status()
+        available_models = [model.get("name", "") for model in response.json().get("models", [])]
+        ollama_status = "ready" if settings.llm_model in available_models else "model_missing"
+    except Exception:
+        pass
+
     return {
         "llm_model": settings.llm_model,
         "ollama_base_url": settings.ollama_base_url,
+        "ollama_status": ollama_status,
+        "available_models": available_models,
         "embedding_model": "all-MiniLM-L6-v2",
         "vector_db_path": CHROMA_DIR,
         "user_docs_count": doc_count,

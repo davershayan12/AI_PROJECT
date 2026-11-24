@@ -1,5 +1,6 @@
 import os
 import json
+import re
 import chromadb
 import httpx
 from app.core.config import settings
@@ -87,25 +88,29 @@ def stream_chat(question: str, context: str):
         "model": settings.llm_model,
         "messages": [{"role": "user", "content": prompt}],
         "stream": True,
+        "think": False,
         "options": {
-            "think": False
+            "num_predict": 384,
+            "num_ctx": 4096,
+            "temperature": 0.2,
         }
     }
 
     try:
-        with httpx.Client(timeout=120.0) as client:
+        with httpx.Client(timeout=settings.llm_timeout_seconds) as client:
             with client.stream("POST", url, json=payload) as response:
+                response.raise_for_status()
                 for line in response.iter_lines():
                     if line:
-                        try:
-                            data = json.loads(line)
-                            content = data.get("message", {}).get("content", "")
-                            if content:
-                                # Strip think tags if any leak through
-                                cleaned = strip_thinking_tags(content)
-                                if cleaned:
-                                    yield cleaned
-                        except Exception:
-                            pass
+                        data = json.loads(line)
+                        if data.get("error"):
+                            raise RuntimeError(data["error"])
+                        content = data.get("message", {}).get("content", "")
+                        if content:
+                            # Strip think tags if any leak through and restore spaces
+                            # between the individual word tokens yielded by Ollama 0.40.
+                            cleaned = strip_thinking_tags(content)
+                            if cleaned:
+                                yield cleaned if re.search(r"\s", cleaned) or re.search(r"[^\w']", cleaned) else cleaned + " "
     except Exception as e:
-        yield f"[Error connecting to local LLM: {str(e)}]"
+        yield f"[Local model error: {str(e)}]"

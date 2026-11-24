@@ -1,117 +1,91 @@
 import React, { useState } from 'react'
-import { Activity, Database, Cpu, BookOpen, ShieldAlert, MessageSquare, Settings, Sparkles, Globe, Award } from 'lucide-react'
+import { Activity, Database, BookOpen, ShieldAlert, MessageSquare, Settings, FileText, Trash2, House } from 'lucide-react'
 import RelatedPapers from './components/RelatedPapers'
 import PlagiarismChecker from './components/PlagiarismChecker'
 import ChatPapers from './components/ChatPapers'
 import SettingsView from './components/SettingsView'
+import LandingPage from './components/LandingPage'
+
+const tabs = [
+  { id: 'home', label: 'Home', icon: House },
+  { id: 'related', label: 'Find papers', icon: BookOpen },
+  { id: 'plagiarism', label: 'Similarity check', icon: ShieldAlert },
+  { id: 'chat', label: 'Document chat', icon: MessageSquare },
+  { id: 'settings', label: 'System status', icon: Settings },
+]
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('related')
+  const [activeTab, setActiveTab] = useState('home')
+  const [sharedDoc, setSharedDoc] = useState(null)
 
   return (
-    <div className="min-h-screen bg-base text-text-main flex flex-col justify-between selection:bg-accent selection:text-slate-950">
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-50 backdrop-blur-2xl bg-[#070b14]/85 border-b border-slate-800 px-6 py-4 shadow-2xl">
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="size-12 rounded-2xl bg-gradient-to-tr from-accent via-indigo-500 to-purple-600 flex items-center justify-center text-slate-950 shadow-xl shadow-accent/25 ring-2 ring-accent/30">
-              <Activity className="size-6 stroke-[2.5]" />
+    <div className="min-h-dvh bg-base text-text-main flex flex-col selection:bg-accent selection:text-slate-950">
+      {activeTab !== 'home' && <header className="border-b border-slate-800 bg-base px-4 py-4 sm:px-6">
+        <div className="max-w-7xl mx-auto flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="size-10 rounded-xl bg-accent flex items-center justify-center text-slate-950">
+              <Activity className="size-5" aria-hidden="true" />
             </div>
             <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
-                  ResearchRadar Pro
-                </h1>
-                <span className="text-[10px] uppercase tracking-wider bg-accent/15 text-accent font-bold px-2.5 py-0.5 rounded-full border border-accent/30 shadow-sm">
-                  Academic Intelligence Suite
-                </span>
-              </div>
-              <p className="text-xs text-accent-soft font-medium">Literature Discovery, Plagiarism Verification & Grounded RAG Q&A</p>
+              <h1 className="text-lg font-bold text-balance leading-tight">ResearchRadar</h1>
+              <p className="text-sm text-accent-soft text-pretty">Research tools for your papers</p>
             </div>
           </div>
 
-          {/* Navigation Tabs */}
-          <nav className="flex items-center gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 shadow-2xl overflow-x-auto max-w-full">
-            <button
-              onClick={() => setActiveTab('related')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
-                activeTab === 'related'
-                  ? 'bg-gradient-to-r from-accent to-sky-400 text-slate-950 shadow-lg shadow-accent/25 scale-[1.02]'
-                  : 'text-accent-soft hover:text-text-main hover:bg-slate-800/60'
-              }`}
-            >
-              <BookOpen className="size-4" />
-              <span>Related Papers</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('plagiarism')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
-                activeTab === 'plagiarism'
-                  ? 'bg-gradient-to-r from-accent to-sky-400 text-slate-950 shadow-lg shadow-accent/25 scale-[1.02]'
-                  : 'text-accent-soft hover:text-text-main hover:bg-slate-800/60'
-              }`}
-            >
-              <ShieldAlert className="size-4" />
-              <span>Plagiarism & AI Check</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('chat')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
-                activeTab === 'chat'
-                  ? 'bg-gradient-to-r from-accent to-sky-400 text-slate-950 shadow-lg shadow-accent/25 scale-[1.02]'
-                  : 'text-accent-soft hover:text-text-main hover:bg-slate-800/60'
-              }`}
-            >
-              <MessageSquare className="size-4" />
-              <span>RAG Chat Q&A</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('settings')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 ${
-                activeTab === 'settings'
-                  ? 'bg-gradient-to-r from-accent to-sky-400 text-slate-950 shadow-lg shadow-accent/25 scale-[1.02]'
-                  : 'text-accent-soft hover:text-text-main hover:bg-slate-800/60'
-              }`}
-            >
-              <Settings className="size-4" />
-              <span>Settings & Status</span>
-            </button>
+          <nav aria-label="Research tools" className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-1">
+            {tabs.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                aria-current={activeTab === id ? 'page' : undefined}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  activeTab === id
+                    ? 'bg-slate-700 text-white'
+                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                }`}
+              >
+                <Icon className="size-4" aria-hidden="true" />
+                {label}
+              </button>
+            ))}
           </nav>
+        </div>
+      </header>}
 
-          <div className="hidden xl:flex items-center gap-2.5 text-xs bg-slate-900/80 px-4 py-2.5 rounded-xl border border-slate-800 text-accent-soft shadow-inner">
-            <Cpu className="size-4 text-accent animate-pulse" />
-            <span className="font-mono">Local Qwen3:4b + MiniLM</span>
+      {sharedDoc && (
+        <div className="border-b border-slate-800 bg-slate-900/70 px-4 py-3 sm:px-6">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 text-sm">
+            <div className="flex min-w-0 items-center gap-2 text-slate-300">
+              <FileText className="size-4 shrink-0 text-accent" aria-hidden="true" />
+              <span className="truncate">Active paper: <strong className="text-white">{sharedDoc.filename || sharedDoc.title}</strong></span>
+              <span className="hidden text-accent-soft sm:inline">{sharedDoc.chunk_count} text chunks indexed</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSharedDoc(null)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+              Clear paper
+            </button>
           </div>
         </div>
-      </header>
+      )}
 
-      {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto w-full flex-grow p-6 md:p-10">
-        {activeTab === 'related' && <RelatedPapers />}
-        {activeTab === 'plagiarism' && <PlagiarismChecker />}
-        {activeTab === 'chat' && <ChatPapers />}
+      {activeTab === 'home' ? <LandingPage onLaunch={setActiveTab} /> : <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 md:py-10">
+        {activeTab === 'related' && <RelatedPapers sharedDoc={sharedDoc} setSharedDoc={setSharedDoc} />}
+        {activeTab === 'plagiarism' && <PlagiarismChecker sharedDoc={sharedDoc} setSharedDoc={setSharedDoc} />}
+        {activeTab === 'chat' && <ChatPapers sharedDoc={sharedDoc} />}
         {activeTab === 'settings' && <SettingsView />}
-      </main>
+      </main>}
 
-      {/* Professional Footer */}
-      <footer className="border-t border-slate-800/80 bg-slate-950/60 backdrop-blur-xl py-8 px-6 mt-16">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-accent-soft">
-          <div className="flex items-center gap-2.5">
-            <Globe className="size-4 text-accent" />
-            <span className="font-semibold text-slate-300">ResearchRadar Pro • 100% Local-First Academic Intelligence Suite</span>
-          </div>
-          <div className="flex items-center gap-6">
-            <span className="flex items-center gap-1.5 font-medium">
-              <Database className="size-3.5 text-accent" />
-              ChromaDB Vector Store
-            </span>
-            <span className="flex items-center gap-1.5 font-medium">
-              <Sparkles className="size-3.5 text-accent" />
-              arXiv & OpenAlex Integrated
-            </span>
-          </div>
+      {activeTab !== 'home' && <footer className="border-t border-slate-800 px-4 py-5 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 text-sm text-accent-soft sm:flex-row sm:items-center sm:justify-between">
+          <span>ResearchRadar · Local-first research workspace</span>
+          <span className="inline-flex items-center gap-2"><Database className="size-4 text-accent" aria-hidden="true" /> ChromaDB · arXiv · OpenAlex</span>
         </div>
-      </footer>
+      </footer>}
     </div>
   )
 }

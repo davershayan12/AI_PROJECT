@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { ShieldAlert, AlertTriangle, CheckCircle, ExternalLink, RefreshCw, FileText, Sparkles, AlertCircle as AlertCircleIcon, Upload, CheckCircle2, Search, Zap, Layers, ChevronDown } from 'lucide-react'
+import React, { useState, useEffect } from 'react'
+import { ShieldAlert, CheckCircle, ExternalLink, RefreshCw, FileText, Sparkles, AlertCircle as AlertCircleIcon, Upload, CheckCircle2, Zap } from 'lucide-react'
 
 export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
   const [file, setFile] = useState(null)
@@ -20,24 +20,12 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
       return 'fast'
     }
   })
-  const [modelDropdownOpen, setModelDropdownOpen] = useState(false)
-  const dropdownRef = useRef(null)
 
   useEffect(() => {
     try {
       localStorage.setItem('researchradar_ai_model', selectedModel)
     } catch {}
   }, [selectedModel])
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setModelDropdownOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
 
   const modelsList = [
     {
@@ -68,7 +56,7 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
       id: 'desklib-general',
       name: 'desklib General',
       tag: 'several minutes on CPU',
-      badgeColor: 'bg-purple-400/20 text-purple-400 border-purple-400/30',
+      badgeColor: 'bg-slate-700 text-slate-200 border-slate-600',
       description: 'General-purpose DeBERTa-v3-large classifier leading the RAID benchmark.',
       warning: 'First run downloads ~1.6 GB weights. Trained on general web text. Indicative only.'
     }
@@ -189,87 +177,41 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 animate-fade-in">
+    <div className="mx-auto max-w-5xl space-y-8">
       {/* Input Box */}
-      <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-8 md:p-10 shadow-2xl relative overflow-hidden backdrop-blur-2xl">
-        <div className="absolute -top-32 -right-32 size-72 rounded-full bg-accent/10 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 -left-32 size-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
-
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
+      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
+        <div className="mb-7 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-center gap-4">
-            <div className="size-14 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-accent shadow-inner ring-1 ring-accent/20">
-              <ShieldAlert className="size-7" />
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-accent">
+              <ShieldAlert className="size-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-2xl font-extrabold tracking-tight text-text-main">Plagiarism & Similarity Checker</h2>
-              <p className="text-sm text-accent-soft mt-0.5">Verify document text against academic reference literature and analyze AI-written probability signals.</p>
+              <p className="mb-1 text-sm font-medium text-accent">Document review</p>
+              <h2 className="text-2xl font-bold text-text-main">Check similarity and AI signals</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-accent-soft">Compare passages with the available reference papers and review writing-pattern signals. Scores are indicative, not proof.</p>
             </div>
           </div>
 
           {/* Model Switcher Dropdown (Claude.ai Style) */}
-          <div className="relative" ref={dropdownRef}>
-            <div className="flex items-center gap-2 mb-1.5 justify-end">
-              <span className="text-[11px] font-bold text-accent-soft uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles className="size-3 text-accent" />
-                AI Detector Model:
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setModelDropdownOpen(!modelDropdownOpen)}
-              className="flex items-center justify-between gap-3 bg-slate-950 hover:bg-slate-800 border border-slate-700/80 px-4 py-2.5 rounded-xl text-xs font-semibold text-text-main transition-all shadow-inner cursor-pointer min-w-[240px]"
+          <div className="w-full max-w-sm">
+            <label htmlFor="detector-model" className="mb-2 block text-sm font-medium text-slate-200">AI signal method</label>
+            <select
+              id="detector-model"
+              value={selectedModel}
+              onChange={(event) => setSelectedModel(event.target.value)}
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-text-main"
             >
-              <div className="flex items-center gap-2 truncate">
-                <span className="font-bold truncate">{activeModelObj.name}</span>
-                <span className={`text-[10px] px-2 py-0.5 rounded-full border ${activeModelObj.badgeColor}`}>
-                  {activeModelObj.tag}
-                </span>
-              </div>
-              <ChevronDown className={`size-4 text-accent-soft transition-transform ${modelDropdownOpen ? 'rotate-180' : ''}`} />
-            </button>
-
-            {modelDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-slate-950 border border-slate-800 shadow-2xl z-50 overflow-hidden p-2 space-y-1.5 backdrop-blur-2xl">
-                <div className="px-3 py-2 border-b border-slate-800/80 mb-1">
-                  <p className="text-xs font-extrabold text-text-main">Choose AI Detection Engine</p>
-                  <p className="text-[11px] text-accent-soft">Scores are indicative signals, never definitive proof.</p>
-                </div>
-                {modelsList.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedModel(m.id)
-                      setModelDropdownOpen(false)
-                    }}
-                    className={`w-full text-left p-3 rounded-xl transition-all cursor-pointer flex flex-col gap-1 ${
-                      selectedModel === m.id
-                        ? 'bg-accent/15 border border-accent/40 shadow-inner'
-                        : 'hover:bg-slate-900 border border-transparent'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-text-main">{m.name}</span>
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full border ${m.badgeColor}`}>
-                        {m.tag}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-accent-soft leading-snug">{m.description}</p>
-                    <p className="text-[10px] text-amber-300/90 italic bg-slate-900/60 p-1.5 rounded-lg border border-amber-500/20">
-                      ⚠️ {m.warning}
-                    </p>
-                  </button>
-                ))}
-              </div>
-            )}
+              {modelsList.map((model) => <option key={model.id} value={model.id}>{model.name} · {model.tag}</option>)}
+            </select>
+            <p className="mt-2 text-sm leading-5 text-accent-soft">{activeModelObj.description} {activeModelObj.warning}</p>
           </div>
         </div>
 
         {/* Quick Samples Bar */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-8 pt-4 border-t border-slate-800/60">
-          <span className="text-[11px] font-bold text-accent-soft uppercase tracking-wider flex items-center gap-1.5">
-            <Zap className="size-3.5 text-amber-400" />
-            Quick Samples:
+          <span className="flex items-center gap-1.5 text-sm font-medium text-accent-soft">
+            <Zap className="size-4" aria-hidden="true" />
+            Try a sample
           </span>
           <div className="flex flex-wrap gap-2">
             {sampleTexts.map((st, idx) => (
@@ -277,7 +219,7 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
                 key={idx}
                 onClick={() => loadSampleText(st)}
                 disabled={loading || uploading}
-                className="text-xs font-semibold bg-slate-950/80 hover:bg-slate-800 text-accent px-3 py-1.5 rounded-xl border border-slate-700/85 transition-all cursor-pointer disabled:opacity-50 shadow-sm"
+                className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
               >
                 {st.name.split(':')[0]}
               </button>
@@ -287,29 +229,30 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
 
         <form onSubmit={handleCheck} className="space-y-6">
           {/* File Upload Dropzone */}
-          <div className="border-2 border-dashed border-slate-700/80 hover:border-accent/80 rounded-2xl p-8 text-center bg-slate-950/50 backdrop-blur-sm transition-all relative group cursor-pointer shadow-inner">
+          <div className="group relative cursor-pointer rounded-xl border border-dashed border-slate-600 bg-slate-950 px-5 py-7 text-center hover:border-accent focus-within:border-accent">
             <input
               type="file"
+              aria-label="Choose a paper to check"
               accept=".pdf,.docx,.txt"
               onChange={handleFileChange}
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+              className="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
             />
-            <div className="flex flex-col items-center gap-3.5 pointer-events-none">
-              <div className="size-16 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center text-accent group-hover:scale-105 transition-transform shadow-xl">
-                <Upload className="size-7" />
+            <div className="pointer-events-none flex flex-col items-center gap-3">
+              <div className="flex size-11 items-center justify-center rounded-xl bg-slate-800 text-accent">
+                <Upload className="size-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-base font-bold text-text-main">
+                <p className="text-base font-semibold text-text-main">
                   {uploading ? 'Extracting document text & indexing...' : sharedDoc ? `Active Document: ${sharedDoc.filename || sharedDoc.title}` : file ? `Loaded File: ${file.name}` : 'Upload Document (PDF, DOCX, TXT) or use active shared document'}
                 </p>
-                <p className="text-xs text-accent-soft mt-1">Shared seamlessly with Related Paper Finder</p>
+                <p className="mt-1 text-sm text-accent-soft">PDF, DOCX or TXT · up to 15 MB</p>
               </div>
             </div>
           </div>
 
           {uploadedInfo && (
-            <div className="p-4 rounded-xl bg-slate-950 border border-emerald-500/30 flex items-center justify-between text-xs shadow-inner">
-              <div className="flex items-center gap-2.5 text-emerald-400 font-semibold">
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm">
+              <div className="flex items-center gap-2.5 font-medium text-emerald-300">
                 <CheckCircle2 className="size-4 shrink-0" />
                 <span>Document active ({uploadedInfo.chunk_count || 14} chunks indexed, topic: "{uploadedInfo.title}")</span>
               </div>
@@ -317,27 +260,27 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
           )}
 
           <div>
-            <label className="block text-xs font-bold text-accent-soft uppercase tracking-wider mb-2">
+            <label className="mb-2 block text-sm font-medium text-slate-200">
               Search Queries (Comma-separated for fetching reference corpus)
             </label>
             <input
               type="text"
               value={queriesStr}
               onChange={(e) => setQueriesStr(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-sm text-text-main focus:outline-none focus:border-accent transition-colors shadow-inner font-mono"
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-sm text-text-main placeholder:text-slate-500"
               placeholder="e.g. transformer models, quantum computing"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-accent-soft uppercase tracking-wider mb-2">
+            <label className="mb-2 block text-sm font-medium text-slate-200">
               Document Text / Content to Check for Plagiarism
             </label>
             <textarea
               rows={7}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm text-text-main focus:outline-none focus:border-accent font-sans leading-relaxed transition-colors shadow-inner"
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 p-4 text-sm leading-6 text-text-main placeholder:text-slate-500"
               placeholder="Paste your paper abstract, introduction, or text passages here (or upload above)..."
             />
           </div>
@@ -345,7 +288,7 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
           <button
             type="submit"
             disabled={loading || uploading || (!text.trim() && !docId)}
-            className="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-accent to-sky-400 text-slate-950 font-extrabold hover:opacity-95 transition-all flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer shadow-xl shadow-accent/25 text-sm"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3.5 text-sm font-semibold text-slate-950 hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? (
               <>
@@ -367,43 +310,39 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
             <p className="text-sm">{error}</p>
           </div>
         )}
-      </div>
+      </section>
 
       {/* Report Section */}
       {report && (
-        <div className="space-y-8 animate-fade-in">
+        <section className="space-y-6">
           {/* Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Similarity Score Card */}
-            <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-8 shadow-2xl flex items-center justify-between backdrop-blur-xl">
+            <div className="flex items-center justify-between gap-6 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
               <div>
-                <p className="text-xs font-bold text-accent-soft uppercase tracking-wider mb-1">Overall Similarity Score</p>
-                <p className="text-4xl font-extrabold text-text-main">{report.overall_similarity}%</p>
-                <p className="text-xs text-accent-soft mt-1.5 font-medium">Checked {report.total_chunks_checked} document chunks against reference corpus</p>
+                <p className="mb-1 text-sm font-medium text-accent-soft">Overall similarity</p>
+                <p className="text-4xl font-bold tabular-nums text-text-main">{report.overall_similarity}%</p>
+                <p className="mt-2 text-sm text-accent-soft">Compared {report.total_chunks_checked} passages with the available reference set</p>
               </div>
-              <div className={`size-24 rounded-2xl border-4 flex items-center justify-center text-2xl font-extrabold shadow-inner ${
-                report.overall_similarity > 40 ? 'border-accent text-accent bg-accent/10' : 'border-emerald-400 text-emerald-400 bg-emerald-400/10'
-              }`}>
-                {report.overall_similarity}%
-              </div>
+              <div className="hidden size-20 items-center justify-center rounded-full border border-accent/50 text-xl font-semibold tabular-nums text-accent sm:flex">{report.overall_similarity}%</div>
             </div>
 
             {/* AI Indicator Card */}
-            <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-8 shadow-2xl space-y-3 backdrop-blur-xl">
+            <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <p className="text-xs font-bold text-accent-soft uppercase tracking-wider">AI-Written Signal Analysis</p>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-accent font-mono">
-                    model: {report.ai_indicator.model_used || selectedModel}
+                  <p className="text-sm font-medium text-accent-soft">AI writing signal</p>
+                  <span className="rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-300">
+                    {report.ai_indicator.model_used || selectedModel}
                   </span>
                 </div>
-                <span className={`text-xs px-3.5 py-1.5 rounded-full font-extrabold shadow-sm ${
-                  report.ai_indicator.label === 'High' ? 'bg-red-500/20 text-red-400 border border-red-500/40' : report.ai_indicator.label === 'Moderate' ? 'bg-amber-400/20 text-amber-400 border border-amber-400/40' : 'bg-emerald-400/20 text-emerald-400 border border-emerald-400/40'
+                <span className={`rounded-md border px-3 py-1.5 text-sm font-semibold tabular-nums ${
+                  report.ai_indicator.label === 'High' ? 'border-red-500/40 bg-red-500/10 text-red-300' : report.ai_indicator.label === 'Moderate' ? 'border-amber-400/40 bg-amber-400/10 text-amber-200' : 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200'
                 }`}>
                   {report.ai_indicator.label} Probability ({Math.round(report.ai_indicator.score * 100)}%)
                 </span>
               </div>
-              <p className="text-xs text-accent-soft italic leading-relaxed pt-2">
+              <p className="text-sm leading-6 text-accent-soft">
                 {report.ai_indicator.disclaimer}
               </p>
             </div>
@@ -412,31 +351,31 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
           {/* Flagged Passages & Sources */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Flagged Chunks */}
-            <div className="lg:col-span-2 rounded-3xl bg-slate-900/80 border border-slate-800 p-8 shadow-2xl space-y-6 backdrop-blur-xl">
+            <div className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8 lg:col-span-2">
               <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-                <h3 className="text-lg font-bold text-text-main flex items-center gap-3">
-                  <FileText className="size-5 text-accent" />
-                  <span>Flagged Plagiarism Passages ({report.flagged_chunks.length})</span>
+                <h3 className="flex items-center gap-3 text-lg font-semibold text-text-main">
+                  <FileText className="size-5 text-accent" aria-hidden="true" />
+                  <span>Passages to review ({report.flagged_chunks.length})</span>
                 </h3>
               </div>
 
               {report.flagged_chunks.length === 0 ? (
-                <div className="p-12 text-center text-accent-soft text-sm space-y-3">
+                <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950 p-8 text-center text-sm text-accent-soft">
                   <CheckCircle className="size-12 text-emerald-400 mx-auto" />
                   <p className="font-bold text-text-main text-base">No high-similarity passages detected</p>
-                  <p className="text-xs">Your provided document text appears fully original against the fetched reference corpus.</p>
+                  <p className="text-sm">No passages crossed the matching threshold in the available reference set.</p>
                 </div>
               ) : (
                 <div className="space-y-6">
                   {report.flagged_chunks.map((item, idx) => (
-                    <div key={idx} className="p-6 rounded-2xl bg-slate-950 border border-slate-800 space-y-4 shadow-inner">
+                    <article key={idx} className="space-y-4 rounded-xl border border-slate-800 bg-slate-950 p-5">
                       <div className="flex items-center justify-between flex-wrap gap-2">
                         <span className={`text-xs px-3.5 py-1 rounded-xl font-mono uppercase font-bold shadow-sm ${
                           item.match_type === 'exact' ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-accent/20 text-accent border border-accent/40'
                         }`}>
                           {item.match_type} match ({Math.round(item.score * 100)}%)
                         </span>
-                        <span className="text-xs text-accent-soft truncate max-w-[280px] font-semibold">
+                        <span className="max-w-[280px] truncate text-sm font-medium text-accent-soft">
                           Matched Source: {item.source?.title}
                         </span>
                       </div>
@@ -444,27 +383,27 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
                       {/* Side-by-side comparison of user passage vs matched reference text */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                          <p className="text-[11px] uppercase tracking-wider font-bold text-red-400">Plagiarized Passage (Your Document):</p>
-                          <p className="text-xs text-text-main font-mono bg-red-950/20 p-3.5 rounded-xl border border-red-500/30 leading-relaxed shadow-sm">
+                          <p className="text-sm font-medium text-red-300">Matched passage in your document</p>
+                          <p className="rounded-lg border border-red-500/30 bg-red-950/20 p-3.5 font-mono text-sm leading-6 text-text-main">
                             "{item.text}"
                           </p>
                         </div>
                         <div className="space-y-1.5">
-                          <p className="text-[11px] uppercase tracking-wider font-bold text-accent">Matched Reference Text (Source Paper):</p>
-                          <p className="text-xs text-accent-soft font-mono bg-slate-900 p-3.5 rounded-xl border border-slate-800 leading-relaxed shadow-sm">
+                          <p className="text-sm font-medium text-accent">Reference passage</p>
+                          <p className="rounded-lg border border-slate-800 bg-slate-900 p-3.5 font-mono text-sm leading-6 text-accent-soft">
                             "{item.reference_excerpt || 'Reference excerpt available via source link.'}"
                           </p>
                         </div>
                       </div>
-                    </div>
+                    </article>
                   ))}
                 </div>
               )}
             </div>
 
             {/* Sources Sidebar */}
-            <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-8 shadow-2xl space-y-6 h-fit backdrop-blur-xl">
-              <h3 className="text-lg font-bold text-text-main border-b border-slate-800 pb-4">
+            <div className="h-fit space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <h3 className="border-b border-slate-800 pb-4 text-lg font-semibold text-text-main">
                 Matched Sources ({report.sources.length})
               </h3>
 
@@ -473,18 +412,18 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
               ) : (
                 <div className="space-y-4">
                   {report.sources.map((src, idx) => (
-                    <div key={idx} className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2 shadow-inner">
-                      <p className="text-xs font-bold text-text-main leading-snug">{src.title}</p>
+                    <div key={idx} className="space-y-2 rounded-lg border border-slate-800 bg-slate-950 p-4">
+                      <p className="text-sm font-medium leading-snug text-text-main">{src.title}</p>
                       {src.url && (
                         <div className="pt-1">
                           <a
                             href={src.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs font-bold text-accent hover:underline"
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
                           >
                             <span>Reference Link</span>
-                            <ExternalLink className="size-3.5" />
+                            <ExternalLink className="size-4" aria-hidden="true" />
                           </a>
                         </div>
                       )}
@@ -494,7 +433,7 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
               )}
             </div>
           </div>
-        </div>
+        </section>
       )}
     </div>
   )

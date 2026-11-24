@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { Send, Bot, User, BookOpen, Sparkles, RefreshCw, Layers, ExternalLink } from 'lucide-react'
+import { Send, Bot, User, BookOpen, Layers } from 'lucide-react'
 
-export default function ChatPapers() {
+export default function ChatPapers({ sharedDoc }) {
   const [messages, setMessages] = useState([
-    { role: 'assistant', content: 'Hello! I am your ResearchRadar AI assistant. Ask me questions about your uploaded document and related papers.', sources: [] }
+    { role: 'assistant', content: 'Ask a question about the active paper. Answers use retrieved passages and include their sources.', sources: [] }
   ])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
@@ -36,12 +36,14 @@ export default function ChatPapers() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           question,
+          doc_id: sharedDoc?.doc_id || undefined,
           include_related: includeRelated
         })
       })
 
       if (!res.ok) {
-        throw new Error(`Chat request failed (HTTP ${res.status})`)
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.detail || `Chat request failed (HTTP ${res.status})`)
       }
 
       const reader = res.body.getReader()
@@ -67,7 +69,15 @@ export default function ChatPapers() {
                 currentSources = parsed.sources
               }
               if (parsed.token) {
-                const unescaped = parsed.token.replace(/\\n/g, '\n')
+                let unescaped = parsed.token.replace(/\\n/g, '\n')
+                // Guarantee proper word spacing between streamed chunks
+                if (accumulatedText.length > 0 && !/\s$/.test(accumulatedText) && !/^\s/.test(unescaped)) {
+                  const lastChar = accumulatedText.slice(-1)
+                  const firstChar = unescaped.slice(0, 1)
+                  if (/[a-zA-Z0-9]/.test(lastChar) && /[a-zA-Z0-9]/.test(firstChar)) {
+                    accumulatedText += ' '
+                  }
+                }
                 accumulatedText += unescaped
                 setMessages(prev => {
                   const newMsgs = [...prev]
@@ -83,6 +93,10 @@ export default function ChatPapers() {
           }
         }
       }
+
+      if (!accumulatedText.trim()) {
+        throw new Error('The local model returned an empty response. Check Ollama status in Settings & Status.')
+      }
     } catch (err) {
       setMessages(prev => {
         const newMsgs = [...prev]
@@ -96,29 +110,32 @@ export default function ChatPapers() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6 animate-fade-in">
+    <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 lg:grid-cols-4">
       {/* Chat Area (3 columns) */}
-      <div className="lg:col-span-3 rounded-3xl bg-slate-900/80 border border-slate-800 flex flex-col h-[700px] shadow-2xl overflow-hidden backdrop-blur-2xl">
+      <section className="flex min-h-[70dvh] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 lg:col-span-3 lg:min-h-[680px]">
         {/* Chat Header */}
-        <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 bg-slate-950 p-4">
           <div className="flex items-center gap-3.5">
-            <div className="size-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-accent shadow-inner">
-              <Bot className="size-5" />
+            <div className="flex size-10 items-center justify-center rounded-xl bg-slate-800 text-accent">
+              <Bot className="size-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-text-main">Q&A Chat with Papers</h3>
-              <p className="text-xs text-accent-soft font-medium">Grounded in retrieved document context with citations</p>
+              <h2 className="text-base font-semibold text-text-main">Chat with your paper</h2>
+              <p className="max-w-[420px] truncate text-sm text-accent-soft">
+                {sharedDoc ? `Grounded in "${sharedDoc.filename || sharedDoc.title}"` : 'Grounded in retrieved document context with citations'}
+              </p>
             </div>
           </div>
 
           {/* Toggle scope */}
-          <div className="flex items-center gap-2.5 bg-slate-900 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs shadow-inner">
-            <Layers className="size-3.5 text-accent" />
-            <span className="text-accent-soft font-semibold">Include Related Papers:</span>
+          <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm">
+            <Layers className="size-4 text-accent" aria-hidden="true" />
+            <span className="text-accent-soft">Related papers</span>
             <button
               onClick={() => setIncludeRelated(!includeRelated)}
-              className={`px-2.5 py-0.5 rounded-lg font-bold transition-colors cursor-pointer text-xs ${
-                includeRelated ? 'bg-accent text-slate-950 shadow-sm' : 'bg-slate-950 text-accent-soft border border-slate-800'
+              aria-pressed={includeRelated}
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
+                includeRelated ? 'bg-accent text-slate-950' : 'border border-slate-700 text-slate-300'
               }`}
             >
               {includeRelated ? 'ON' : 'OFF'}
@@ -127,30 +144,30 @@ export default function ChatPapers() {
         </div>
 
         {/* Message List */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
           {messages.map((msg, idx) => (
             <div
               key={idx}
-              className={`flex gap-4 max-w-2xl ${msg.role === 'user' ? 'ml-auto flex-row-reverse' : ''}`}
+              className={`flex max-w-3xl gap-3 ${msg.role === 'user' ? 'ml-auto flex-row-reverse' : ''}`}
             >
-              <div className={`size-9 rounded-2xl shrink-0 flex items-center justify-center border shadow-md ${
-                msg.role === 'user' ? 'bg-accent text-slate-950 border-accent font-bold' : 'bg-slate-950 text-accent border-slate-800'
+              <div className={`flex size-8 shrink-0 items-center justify-center rounded-lg border ${
+                msg.role === 'user' ? 'border-accent bg-accent text-slate-950' : 'border-slate-800 bg-slate-950 text-accent'
               }`}>
-                {msg.role === 'user' ? <User className="size-4" /> : <Bot className="size-4" />}
+                {msg.role === 'user' ? <User className="size-4" aria-hidden="true" /> : <Bot className="size-4" aria-hidden="true" />}
               </div>
 
-              <div className={`space-y-2 rounded-2xl p-4 text-sm leading-relaxed shadow-lg ${
-                msg.role === 'user' ? 'bg-accent text-slate-950 font-medium rounded-tr-none' : 'bg-slate-950 border border-slate-800 text-text-main rounded-tl-none'
+              <div className={`max-w-full space-y-2 break-words overflow-x-auto rounded-xl p-4 text-sm leading-6 ${
+                msg.role === 'user' ? 'bg-slate-800 text-text-main' : 'border border-slate-800 bg-slate-950 text-text-main'
               }`}>
-                <div className="whitespace-pre-wrap">{msg.content || (loading && idx === messages.length - 1 ? 'Thinking...' : '')}</div>
+                <div className="whitespace-pre-wrap break-words max-w-none">{msg.content || (loading && idx === messages.length - 1 ? 'Thinking...' : '')}</div>
 
                 {/* Sources badges under assistant messages */}
                 {msg.role === 'assistant' && msg.sources && msg.sources.length > 0 && (
                   <div className="pt-3 border-t border-slate-800 flex flex-wrap gap-1.5 mt-2">
-                    <span className="text-[10px] uppercase tracking-wider text-accent-soft self-center mr-1 font-bold">Sources:</span>
+                    <span className="mr-1 self-center text-xs font-medium text-accent-soft">Sources</span>
                     {msg.sources.map((src, sIdx) => (
-                      <span key={sIdx} className="text-[10px] bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800 text-accent-soft font-semibold shadow-sm">
-                        {src.title}
+                      <span key={sIdx} className="max-w-full truncate rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs text-accent-soft">
+                        {src.title === sharedDoc?.doc_id ? (sharedDoc.filename || sharedDoc.title) : src.title}
                       </span>
                     ))}
                   </div>
@@ -162,33 +179,34 @@ export default function ChatPapers() {
         </div>
 
         {/* Input Form */}
-        <form onSubmit={handleSend} className="p-4 bg-slate-950 border-t border-slate-800 flex items-center gap-3">
+        <form onSubmit={handleSend} className="flex items-center gap-3 border-t border-slate-800 bg-slate-950 p-4">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             disabled={loading}
             placeholder="Ask a question about your documents..."
-            className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3.5 text-sm text-text-main focus:outline-none focus:border-accent disabled:opacity-50 shadow-inner"
+            className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-text-main placeholder:text-slate-500 disabled:opacity-50"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="size-12 rounded-xl bg-accent text-slate-950 flex items-center justify-center hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer shadow-lg shadow-accent/25 shrink-0 font-bold"
+            aria-label="Send message"
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent text-slate-950 hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Send className="size-4" />
+            <Send className="size-4" aria-hidden="true" />
           </button>
         </form>
-      </div>
+      </section>
 
       {/* Sidebar Info (1 column) */}
-      <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 shadow-2xl space-y-6 h-fit backdrop-blur-2xl">
-        <h3 className="text-sm font-bold text-text-main border-b border-slate-800 pb-3 flex items-center gap-2">
-          <BookOpen className="size-4 text-accent" />
-          <span>RAG Guidelines</span>
+      <aside className="h-fit space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+        <h3 className="flex items-center gap-2 border-b border-slate-800 pb-3 text-base font-semibold text-text-main">
+          <BookOpen className="size-4 text-accent" aria-hidden="true" />
+          <span>How answers are sourced</span>
         </h3>
 
-        <div className="space-y-4 text-xs text-accent-soft leading-relaxed font-medium">
+        <div className="space-y-4 text-sm leading-6 text-accent-soft">
           <p>
             <strong className="text-text-main">Strict Grounding:</strong> Answers are derived solely from retrieved document chunks.
           </p>
@@ -199,7 +217,7 @@ export default function ChatPapers() {
             <strong className="text-text-main">Optimized:</strong> Context is kept to top 3–5 chunks for fast local inference.
           </p>
         </div>
-      </div>
+      </aside>
     </div>
   )
 }

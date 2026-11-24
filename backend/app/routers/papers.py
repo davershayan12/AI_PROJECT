@@ -34,8 +34,11 @@ async def upload_document(file: UploadFile = File(...)):
             tmp.write(content)
             tmp_path = tmp.name
 
-        text = extract_text(tmp_path, file.filename)
-        os.unlink(tmp_path)
+        try:
+            text = extract_text(tmp_path, file.filename)
+        finally:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
 
         if not text or len(text.strip()) < 10:
             raise HTTPException(status_code=400, detail="Could not extract meaningful text from file.")

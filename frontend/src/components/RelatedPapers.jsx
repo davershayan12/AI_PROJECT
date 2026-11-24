@@ -1,14 +1,21 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Upload, FileText, Search, ExternalLink, Sparkles, AlertCircle, CheckCircle2, RefreshCw, BookOpen, Layers, Zap } from 'lucide-react'
 
-export default function RelatedPapers() {
+export default function RelatedPapers({ sharedDoc, setSharedDoc }) {
   const [file, setFile] = useState(null)
   const [loading, setLoading] = useState(false)
   const [loadingStep, setLoadingStep] = useState('')
   const [error, setError] = useState(null)
-  const [uploadResult, setUploadResult] = useState(null)
+  const [uploadResult, setUploadResult] = useState(sharedDoc || null)
   const [papers, setPapers] = useState([])
   const [searching, setSearching] = useState(false)
+
+  useEffect(() => {
+    if (sharedDoc && !uploadResult) {
+      setUploadResult(sharedDoc)
+      fetchRelated(sharedDoc.doc_id, sharedDoc.queries)
+    }
+  }, [sharedDoc])
 
   const samplePapers = [
     { name: "Attention Is All You Need (Transformer Architecture)", queries: ["transformer architecture", "self attention mechanism"] },
@@ -23,7 +30,6 @@ export default function RelatedPapers() {
     setUploadResult(null)
     setLoadingStep('Initializing sample paper analysis...')
 
-    // Simulate upload/parse with sample text
     setTimeout(async () => {
       try {
         setLoadingStep('Generating dense embeddings & querying literature...')
@@ -36,13 +42,15 @@ export default function RelatedPapers() {
         if (!res.ok) throw new Error('Failed to fetch related papers for sample')
         const data = await res.json()
 
-        setUploadResult({
+        const docObj = {
           doc_id: 'sample_' + Date.now(),
           filename: sample.name + '.pdf',
           title: sample.name,
           queries: sample.queries,
           chunk_count: 14
-        })
+        }
+        setUploadResult(docObj)
+        if (setSharedDoc) setSharedDoc(docObj)
         setPapers(data.papers || [])
       } catch (err) {
         setError(err.message || 'Failed to load sample')
@@ -87,6 +95,7 @@ export default function RelatedPapers() {
       setLoadingStep('Analyzing topic & generating queries via LLM...')
       const data = await res.json()
       setUploadResult(data)
+      if (setSharedDoc) setSharedDoc(data)
 
       setLoadingStep('Querying arXiv & OpenAlex and ranking by semantic similarity...')
       await fetchRelated(data.doc_id, data.queries)
@@ -122,28 +131,26 @@ export default function RelatedPapers() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 animate-fade-in">
+    <div className="mx-auto max-w-5xl space-y-8">
       {/* Hero Upload & Sample Box */}
-      <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-8 md:p-10 shadow-2xl relative overflow-hidden backdrop-blur-2xl">
-        <div className="absolute -top-32 -right-32 size-72 rounded-full bg-accent/10 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 -left-32 size-72 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
-
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
+      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
+        <div className="mb-7 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-center gap-4">
-            <div className="size-14 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-accent shadow-inner ring-1 ring-accent/20">
-              <BookOpen className="size-7" />
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-accent">
+              <BookOpen className="size-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-2xl font-extrabold tracking-tight text-text-main">Related Paper Finder</h2>
-              <p className="text-sm text-accent-soft mt-0.5">Upload your research paper to instantly discover highly relevant literature from arXiv and OpenAlex.</p>
+              <p className="mb-1 text-sm font-medium text-accent">Literature discovery</p>
+              <h2 className="text-2xl font-bold text-text-main">Find related research</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-accent-soft">Upload a paper to find related work from arXiv and OpenAlex, ranked by relevance to your document.</p>
             </div>
           </div>
 
           {/* Sample Loaders */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <span className="text-[11px] font-bold text-accent-soft uppercase tracking-wider flex items-center gap-1.5">
-              <Zap className="size-3.5 text-amber-400" />
-              Quick Samples:
+            <span className="text-sm font-medium text-accent-soft flex items-center gap-1.5">
+              <Zap className="size-4" aria-hidden="true" />
+              Try a sample
             </span>
             <div className="flex flex-wrap gap-2">
               {samplePapers.map((sp, idx) => (
@@ -151,7 +158,7 @@ export default function RelatedPapers() {
                   key={idx}
                   onClick={() => loadSample(sp)}
                   disabled={loading}
-                  className="text-xs font-semibold bg-slate-950/80 hover:bg-slate-800 text-accent px-3 py-1.5 rounded-xl border border-slate-700/80 transition-all cursor-pointer disabled:opacity-50 shadow-sm"
+                  className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
                 >
                   Sample {idx + 1}
                 </button>
@@ -161,22 +168,23 @@ export default function RelatedPapers() {
         </div>
 
         <form onSubmit={handleUpload} className="space-y-6">
-          <div className="border-2 border-dashed border-slate-700/80 hover:border-accent/80 rounded-2xl p-10 text-center bg-slate-950/50 backdrop-blur-sm transition-all relative group cursor-pointer shadow-inner">
+          <div className="group relative cursor-pointer rounded-xl border border-dashed border-slate-600 bg-slate-950 px-5 py-9 text-center hover:border-accent focus-within:border-accent">
             <input
               type="file"
+              aria-label="Choose a research paper"
               accept=".pdf,.docx,.txt"
               onChange={handleFileChange}
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+              className="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
             />
-            <div className="flex flex-col items-center gap-3.5 pointer-events-none">
-              <div className="size-16 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center text-accent group-hover:scale-105 transition-transform shadow-xl">
-                <Upload className="size-8" />
+            <div className="pointer-events-none flex flex-col items-center gap-3">
+              <div className="flex size-12 items-center justify-center rounded-xl bg-slate-800 text-accent">
+                <Upload className="size-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-base font-bold text-text-main">
-                  {file ? file.name : 'Drag & drop your research paper here, or click to browse'}
+                <p className="text-base font-semibold text-text-main">
+                  {file ? file.name : sharedDoc ? `Active Document: ${sharedDoc.filename || sharedDoc.title}` : 'Drag & drop your research paper here, or click to browse'}
                 </p>
-                <p className="text-xs text-accent-soft mt-1">Supports PDF, DOCX, and TXT (up to 15MB)</p>
+                <p className="mt-1 text-sm text-accent-soft">PDF, DOCX or TXT · up to 15 MB</p>
               </div>
             </div>
           </div>
@@ -184,7 +192,7 @@ export default function RelatedPapers() {
           <button
             type="submit"
             disabled={!file || loading}
-            className="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-accent to-sky-400 text-slate-950 font-extrabold hover:opacity-95 transition-all flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer shadow-xl shadow-accent/25 text-sm"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3.5 text-sm font-semibold text-slate-950 hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? (
               <>
@@ -206,57 +214,57 @@ export default function RelatedPapers() {
             <p className="text-sm">{error}</p>
           </div>
         )}
-      </div>
+      </section>
 
       {/* Analysis Details Card */}
       {uploadResult && (
-        <div className="rounded-3xl bg-slate-900/80 border border-slate-800 p-8 shadow-2xl space-y-6 animate-fade-in backdrop-blur-xl">
+        <section className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
           <div className="flex items-center justify-between border-b border-slate-800 pb-4">
             <div className="flex items-center gap-3.5">
-              <div className="size-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shadow-sm">
+              <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-300">
                 <CheckCircle2 className="size-5" />
               </div>
               <div>
-                <h3 className="font-extrabold text-text-main text-base">Document Processed Successfully</h3>
-                <p className="text-xs text-accent-soft font-medium">Successfully chunked and indexed in ChromaDB vector store</p>
+                <h3 className="text-base font-semibold text-text-main">Paper ready to use</h3>
+                <p className="text-sm text-accent-soft">This document is indexed for paper search, similarity checks, and chat.</p>
               </div>
             </div>
-            <span className="text-xs font-mono bg-slate-950 px-3.5 py-1.5 rounded-xl border border-slate-800 text-accent flex items-center gap-1.5 shadow-inner">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-800 px-2.5 py-1.5 text-sm font-medium tabular-nums text-slate-200">
               <Layers className="size-3.5 text-accent" />
-              {uploadResult.chunk_count} Chunks Indexed
+              {uploadResult.chunk_count} text chunks
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="md:col-span-1 p-5 rounded-2xl bg-slate-950 border border-slate-800/80 space-y-2 shadow-inner">
-              <p className="text-xs font-bold text-accent-soft uppercase tracking-wider">Inferred Topic / Title</p>
-              <p className="text-sm font-bold text-text-main leading-snug">{uploadResult.title}</p>
+            <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-5 md:col-span-1">
+              <p className="text-sm font-medium text-accent-soft">Paper topic</p>
+              <p className="text-base font-semibold leading-snug text-text-main">{uploadResult.title}</p>
             </div>
 
-            <div className="md:col-span-2 p-5 rounded-2xl bg-slate-950 border border-slate-800/80 space-y-3 shadow-inner">
-              <p className="text-xs font-bold text-accent-soft uppercase tracking-wider">Generated Academic Search Queries (via LLM)</p>
+            <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950 p-5 md:col-span-2">
+              <p className="text-sm font-medium text-accent-soft">Search terms</p>
               <div className="flex flex-wrap gap-2">
                 {uploadResult.queries.map((q, idx) => (
-                  <span key={idx} className="text-xs bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-700 text-text-main font-mono shadow-sm">
+                  <span key={idx} className="rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-200">
                     {q}
                   </span>
                 ))}
               </div>
             </div>
           </div>
-        </div>
+        </section>
       )}
 
       {/* Results Section */}
       {(searching || papers.length > 0) && (
-        <div className="space-y-6 animate-fade-in">
+        <section className="space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="size-10 rounded-xl bg-accent/20 border border-accent/40 flex items-center justify-center text-accent shadow-sm">
-                <Search className="size-5" />
+              <div className="flex size-10 items-center justify-center rounded-xl bg-slate-800 text-accent">
+                <Search className="size-5" aria-hidden="true" />
               </div>
-              <h3 className="text-xl font-extrabold text-text-main">
-                Related Academic Papers ({papers.length})
+              <h3 className="text-xl font-semibold text-text-main">
+                Related papers <span className="text-base font-normal tabular-nums text-accent-soft">({papers.length})</span>
               </h3>
             </div>
             {searching && (
@@ -269,11 +277,11 @@ export default function RelatedPapers() {
 
           <div className="grid gap-5">
             {papers.map((paper, idx) => (
-              <div key={idx} className="rounded-2xl bg-slate-900/80 border border-slate-800 p-6 md:p-8 shadow-xl hover:border-accent/60 transition-all space-y-4 backdrop-blur-xl group">
+              <article key={idx} className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                   <div className="space-y-2 flex-1">
                     <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="text-xs font-mono bg-slate-950 px-3 py-1 rounded-xl border border-slate-800 text-accent font-semibold">
+                      <span className="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-medium tabular-nums text-accent">
                         {paper.source} • {paper.year}
                       </span>
                       {paper.authors && paper.authors.length > 0 && (
@@ -282,11 +290,11 @@ export default function RelatedPapers() {
                         </span>
                       )}
                     </div>
-                    <h4 className="text-lg font-bold text-text-main leading-snug group-hover:text-accent transition-colors">{paper.title}</h4>
+                    <h4 className="text-lg font-semibold leading-snug text-text-main">{paper.title}</h4>
                   </div>
                   <div className="flex items-center gap-2 shrink-0 self-start">
-                    <span className="text-xs font-extrabold bg-accent/20 text-accent px-4 py-1.5 rounded-full border border-accent/40 shadow-md">
-                      {Math.round((paper.similarity_score || 0.85) * 100)}% Similarity Match
+                    <span className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold tabular-nums text-accent">
+                      {Math.round((paper.similarity_score || 0) * 100)}% relevance
                     </span>
                   </div>
                 </div>
@@ -301,17 +309,23 @@ export default function RelatedPapers() {
                       href={paper.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-xs font-bold text-slate-950 bg-accent hover:bg-sky-400 px-4 py-2.5 rounded-xl transition-all shadow-lg shadow-accent/20"
+                      className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800"
                     >
                       <span>Access Full Paper</span>
                       <ExternalLink className="size-3.5" />
                     </a>
                   </div>
                 )}
-              </div>
+              </article>
             ))}
           </div>
-        </div>
+        </section>
+      )}
+      {uploadResult && !searching && papers.length === 0 && !error && (
+        <section role="status" className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+          <h3 className="text-base font-semibold text-text-main">No related papers found</h3>
+          <p className="mt-2 text-sm text-accent-soft">Try one of the sample searches or choose a different paper above.</p>
+        </section>
       )}
     </div>
   )
