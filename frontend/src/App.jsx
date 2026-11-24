@@ -19,7 +19,8 @@ export default function App() {
   const [sharedDoc, setSharedDoc] = useState(null)
 
   return (
-    <div className="min-h-dvh bg-base text-text-main flex flex-col selection:bg-accent selection:text-slate-950">
+    <div className={`${activeTab === 'home' ? 'min-h-dvh bg-base text-text-main flex flex-col' : 'workspace-shell min-h-dvh flex flex-col text-white'} selection:bg-accent selection:text-slate-950`}>
+      {activeTab !== 'home' && <video className="workspace-bg-video" autoPlay muted loop playsInline aria-hidden="true"><source src="https://cdn.jiro.build/Kelo/Hero%202%20Video.mp4" type="video/mp4" /></video>}
       {activeTab !== 'home' && <header className="border-b border-slate-800 bg-base px-4 py-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-3">

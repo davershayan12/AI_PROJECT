@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { ShieldAlert, CheckCircle, ExternalLink, RefreshCw, FileText, Sparkles, AlertCircle as AlertCircleIcon, Upload, CheckCircle2, Zap } from 'lucide-react'
+import PaperReview from './PaperReview'
 
 export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
   const [file, setFile] = useState(null)
@@ -312,129 +313,7 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
         )}
       </section>
 
-      {/* Report Section */}
-      {report && (
-        <section className="space-y-6">
-          {/* Summary Cards */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {/* Similarity Score Card */}
-            <div className="flex items-center justify-between gap-6 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
-              <div>
-                <p className="mb-1 text-sm font-medium text-accent-soft">Overall similarity</p>
-                <p className="text-4xl font-bold tabular-nums text-text-main">{report.overall_similarity}%</p>
-                <p className="mt-2 text-sm text-accent-soft">Compared {report.total_chunks_checked} passages with the available reference set</p>
-              </div>
-              <div className="hidden size-20 items-center justify-center rounded-full border border-accent/50 text-xl font-semibold tabular-nums text-accent sm:flex">{report.overall_similarity}%</div>
-            </div>
-
-            {/* AI Indicator Card */}
-            <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <p className="text-sm font-medium text-accent-soft">AI writing signal</p>
-                  <span className="rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-300">
-                    {report.ai_indicator.model_used || selectedModel}
-                  </span>
-                </div>
-                <span className={`rounded-md border px-3 py-1.5 text-sm font-semibold tabular-nums ${
-                  report.ai_indicator.label === 'High' ? 'border-red-500/40 bg-red-500/10 text-red-300' : report.ai_indicator.label === 'Moderate' ? 'border-amber-400/40 bg-amber-400/10 text-amber-200' : 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200'
-                }`}>
-                  {report.ai_indicator.label} Probability ({Math.round(report.ai_indicator.score * 100)}%)
-                </span>
-              </div>
-              <p className="text-sm leading-6 text-accent-soft">
-                {report.ai_indicator.disclaimer}
-              </p>
-            </div>
-          </div>
-
-          {/* Flagged Passages & Sources */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Flagged Chunks */}
-            <div className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8 lg:col-span-2">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-                <h3 className="flex items-center gap-3 text-lg font-semibold text-text-main">
-                  <FileText className="size-5 text-accent" aria-hidden="true" />
-                  <span>Passages to review ({report.flagged_chunks.length})</span>
-                </h3>
-              </div>
-
-              {report.flagged_chunks.length === 0 ? (
-                <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950 p-8 text-center text-sm text-accent-soft">
-                  <CheckCircle className="size-12 text-emerald-400 mx-auto" />
-                  <p className="font-bold text-text-main text-base">No high-similarity passages detected</p>
-                  <p className="text-sm">No passages crossed the matching threshold in the available reference set.</p>
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  {report.flagged_chunks.map((item, idx) => (
-                    <article key={idx} className="space-y-4 rounded-xl border border-slate-800 bg-slate-950 p-5">
-                      <div className="flex items-center justify-between flex-wrap gap-2">
-                        <span className={`text-xs px-3.5 py-1 rounded-xl font-mono uppercase font-bold shadow-sm ${
-                          item.match_type === 'exact' ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-accent/20 text-accent border border-accent/40'
-                        }`}>
-                          {item.match_type} match ({Math.round(item.score * 100)}%)
-                        </span>
-                        <span className="max-w-[280px] truncate text-sm font-medium text-accent-soft">
-                          Matched Source: {item.source?.title}
-                        </span>
-                      </div>
-
-                      {/* Side-by-side comparison of user passage vs matched reference text */}
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-1.5">
-                          <p className="text-sm font-medium text-red-300">Matched passage in your document</p>
-                          <p className="rounded-lg border border-red-500/30 bg-red-950/20 p-3.5 font-mono text-sm leading-6 text-text-main">
-                            "{item.text}"
-                          </p>
-                        </div>
-                        <div className="space-y-1.5">
-                          <p className="text-sm font-medium text-accent">Reference passage</p>
-                          <p className="rounded-lg border border-slate-800 bg-slate-900 p-3.5 font-mono text-sm leading-6 text-accent-soft">
-                            "{item.reference_excerpt || 'Reference excerpt available via source link.'}"
-                          </p>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Sources Sidebar */}
-            <div className="h-fit space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-6">
-              <h3 className="border-b border-slate-800 pb-4 text-lg font-semibold text-text-main">
-                Matched Sources ({report.sources.length})
-              </h3>
-
-              {report.sources.length === 0 ? (
-                <p className="text-xs text-accent-soft">No matching reference sources recorded.</p>
-              ) : (
-                <div className="space-y-4">
-                  {report.sources.map((src, idx) => (
-                    <div key={idx} className="space-y-2 rounded-lg border border-slate-800 bg-slate-950 p-4">
-                      <p className="text-sm font-medium leading-snug text-text-main">{src.title}</p>
-                      {src.url && (
-                        <div className="pt-1">
-                          <a
-                            href={src.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
-                          >
-                            <span>Reference Link</span>
-                            <ExternalLink className="size-4" aria-hidden="true" />
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
+      <PaperReview report={report} paperText={text} fileName={uploadedInfo?.filename || file?.name || sharedDoc?.filename} isScanning={loading} />
     </div>
   )
 }

@@ -26,21 +26,21 @@ const faq = [
   ['Does a similarity result prove plagiarism?', 'No. Similarity is a review aid that surfaces passages and sources to examine. It is not a plagiarism verdict.'],
 ]
 
-function DashboardPreview() {
+function DashboardPreview({ onLaunch }) {
   return (
     <div className="rr-dashboard" aria-label="ResearchRadar dashboard preview">
       <aside className="rr-dashboard-sidebar">
         <div className="rr-dashboard-brand"><span><Activity size={17} /></span><b>ResearchRadar</b></div>
         <p className="rr-dashboard-label">WORKSPACE</p>
-        {[[Layers3, 'Overview', true], [BookOpen, 'Find papers'], [Fingerprint, 'Similarity'], [MessageSquareText, 'Document chat']].map(([Icon, name, active]) => <div className={`rr-side-link ${active ? 'active' : ''}`} key={name}><Icon size={15} />{name}</div>)}
+        {[[Layers3, 'Overview', 'related', true], [BookOpen, 'Find papers', 'related'], [Fingerprint, 'Similarity', 'plagiarism'], [MessageSquareText, 'Document chat', 'chat']].map(([Icon, name, tab, active]) => <button type="button" onClick={() => onLaunch(tab)} className={`rr-side-link ${active ? 'active' : ''}`} key={name}><Icon size={15} />{name}</button>)}
         <p className="rr-dashboard-label rr-side-bottom">YOUR DOCUMENTS</p>
-        <div className="rr-paper-side"><FileText size={14} /><span>EJ1172284.pdf</span></div>
+        <button type="button" onClick={() => onLaunch('related')} className="rr-paper-side"><FileText size={14} /><span>EJ1172284.pdf</span></button>
         <div className="rr-local-label"><span /> Local workspace</div>
       </aside>
       <div className="rr-dashboard-main">
         <div className="rr-dashboard-top"><span><Search size={14} /> Search your research</span><small>EXAMPLE WORKSPACE</small></div>
         <div className="rr-welcome"><div><p className="rr-eyebrow">YOUR RESEARCH DESK</p><h2>Good research starts with a better question.</h2><p>Find the connections. Follow the evidence. Keep your work moving.</p></div><div className="rr-date-chip">Research workspace</div></div>
-        <div className="rr-tool-cards">{[[BookOpen, 'Related papers', 'Discover literature'], [Fingerprint, 'Similarity review', 'Inspect source passages'], [MessageSquareText, 'Document chat', 'Ask with context']].map(([Icon, title, desc], i) => <div className={i === 0 ? 'rr-tool-card selected' : 'rr-tool-card'} key={title}><Icon size={16} /><span>{String(i + 1).padStart(2, '0')}</span><b>{title}</b><small>{desc}</small></div>)}</div>
+        <div className="rr-tool-cards">{[[BookOpen, 'Related papers', 'Discover literature', 'related'], [Fingerprint, 'Similarity review', 'Inspect source passages', 'plagiarism'], [MessageSquareText, 'Document chat', 'Ask with context', 'chat']].map(([Icon, title, desc, tab], i) => <button type="button" onClick={() => onLaunch(tab)} className={i === 0 ? 'rr-tool-card selected' : 'rr-tool-card'} key={title}><Icon size={16} /><span>{String(i + 1).padStart(2, '0')}</span><b>{title}</b><small>{desc}</small></button>)}</div>
         <div className="rr-paper-preview"><div className="rr-paper-preview-head"><div><small>EXAMPLE DOCUMENT</small><b>EJ1172284.pdf</b><span>Choose a tool to explore this paper</span></div><span className="rr-preview-badge"><FileText size={12} /> Preview</span></div><div className="rr-chart-bars" aria-hidden="true">{[34, 52, 42, 67, 48, 78, 55, 72, 61, 89, 57, 76, 49, 65, 82, 59, 94, 69, 52, 75, 63, 86, 57, 72].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</div><div className="rr-chart-caption"><span>Research topics</span><span>Illustrative preview</span></div></div>
       </div>
     </div>
@@ -85,7 +85,7 @@ export default function LandingPage({ onLaunch }) {
       <video className="rr-hero-video" autoPlay muted loop playsInline aria-hidden="true"><source src="https://cdn.jiro.build/Kelo/Hero%202%20Video.mp4" type="video/mp4" /></video>
       <div className="rr-hero-overlay" />
       <div className="rr-nav-shell"><nav className="rr-nav" aria-label="Main navigation"><a href="#top" className="rr-logo"><span><Activity size={16} /></span>ResearchRadar</a><div className="rr-nav-links">{[['Features', '#features'], ['Sources', '#integrations'], ['Workflow', '#workflow'], ['FAQ', '#faq']].map(([label, href]) => <a key={label} href={href}>{label}</a>)}</div><button type="button" onClick={() => onLaunch('related')}>Open workspace <ArrowRight size={15} /></button></nav></div>
-      <div className="rr-hero-content"><span className="rr-hero-kicker"><i /> A CLEARER WAY TO WORK WITH RESEARCH</span><h1>Let your research<br />reach the <em>next level.</em></h1><p>Find the papers, passages, and perspectives that move your work forward.</p><button type="button" onClick={() => onLaunch('related')}>Explore ResearchRadar <ArrowRight size={16} /></button><small>Your papers · your sources · your local model</small><div className="rr-preview-wrap"><DashboardPreview /></div></div>
+      <div className="rr-hero-content"><span className="rr-hero-kicker"><i /> A CLEARER WAY TO WORK WITH RESEARCH</span><h1>Let your research<br />reach the <em>next level.</em></h1><p>Find the papers, passages, and perspectives that move your work forward.</p><button type="button" onClick={() => onLaunch('related')}>Explore ResearchRadar <ArrowRight size={16} /></button><small>Your papers · your sources · your local model</small><div className="rr-preview-wrap"><DashboardPreview onLaunch={onLaunch} /></div></div>
     </section>
 
     <section className="rr-features" id="features"><div className="rr-container"><div className="rr-section-heading"><h2>Research tools, brought<br />into one workspace.</h2><p>From the first search to the last question, keep your research moving with a focused set of tools.</p></div><div className="rr-feature-grid">{features.map((feature, index) => <FeatureCard key={feature.title} feature={feature} index={index} onLaunch={onLaunch} />)}</div></div></section>
