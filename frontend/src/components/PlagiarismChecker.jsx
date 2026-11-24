@@ -62,7 +62,7 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
       tag: 'several minutes on CPU',
       badgeColor: 'bg-amber-400/20 text-amber-400 border-amber-400/30',
       description: 'Fine-tuned DeBERTa-large trained specifically on academic papers and student essays.',
-      warning: 'Slow on CPU (~3 GB RAM, ~1.6 GB download). Most accurate open detector. Indicative only.'
+      warning: 'First run downloads ~1.6 GB weights. On CPU, classification takes several minutes. Indicative only.'
     },
     {
       id: 'desklib-general',
@@ -70,7 +70,7 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
       tag: 'several minutes on CPU',
       badgeColor: 'bg-purple-400/20 text-purple-400 border-purple-400/30',
       description: 'General-purpose DeBERTa-v3-large classifier leading the RAID benchmark.',
-      warning: 'Same CPU cost, trained on general web text rather than academic papers. Indicative only.'
+      warning: 'First run downloads ~1.6 GB weights. Trained on general web text. Indicative only.'
     }
   ]
 
@@ -125,8 +125,8 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
         })
 
         if (!res.ok) {
-          const errData = await res.json()
-          throw new Error(errData.detail || 'Failed to process document')
+          const errData = await res.json().catch(() => ({}))
+          throw new Error(errData.detail || `Upload failed (HTTP ${res.status}). Make sure the backend server is running.`)
         }
 
         const data = await res.json()
@@ -171,14 +171,18 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
       })
 
       if (!res.ok) {
-        const errData = await res.json()
-        throw new Error(errData.detail || `Check failed (HTTP ${res.status})`)
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.detail || `Check failed (HTTP ${res.status}). Make sure the backend server is running.`)
       }
 
       const data = await res.json()
       setReport(data)
     } catch (err) {
-      setError(err.message || 'Failed to complete plagiarism check')
+      if (err.name === 'TypeError' && err.message.includes('fetch')) {
+        setError('Cannot connect to backend server. Please verify the backend is running in your terminal on http://localhost:8000')
+      } else {
+        setError(err.message || 'Failed to complete plagiarism check')
+      }
     } finally {
       setLoading(false)
     }
@@ -346,7 +350,7 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
             {loading ? (
               <>
                 <RefreshCw className="size-5 animate-spin" />
-                <span>Running analysis with {activeModelObj.name} (may take a moment for transformer models)...</span>
+                <span>Running analysis with {activeModelObj.name} (first run downloads model, may take a few minutes)...</span>
               </>
             ) : (
               <>
