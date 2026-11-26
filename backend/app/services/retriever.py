@@ -83,7 +83,8 @@ def fetch_papers_from_arxiv(query: str, max_results: int = 3) -> list[dict]:
                     title = title_el.text.strip().replace("\n", " ") if title_el is not None and title_el.text else "Untitled"
                     abstract = summary_el.text.strip().replace("\n", " ") if summary_el is not None and summary_el.text else ""
                     year = published_el.text[:4] if published_el is not None and published_el.text else "2024"
-                    url_str = id_el.text.strip() if id_el is not None and id_el.text else ""
+                    url_str = id_el.text.strip().replace("http://", "https://", 1) if id_el is not None and id_el.text else ""
+                    paper_id = url_str.rsplit("/", 1)[-1]
 
                     authors = []
                     for author_el in entry.findall("atom:author", ns):
@@ -97,6 +98,7 @@ def fetch_papers_from_arxiv(query: str, max_results: int = 3) -> list[dict]:
                         "year": year,
                         "abstract": abstract,
                         "url": url_str,
+                        "pdf_url": f"https://arxiv.org/pdf/{paper_id}" if paper_id else "",
                         "source": "arXiv"
                     })
     except Exception:
@@ -122,7 +124,10 @@ def fetch_papers_from_openalex(query: str, max_results: int = 3) -> list[dict]:
                 for work in data.get("results", []):
                     title = work.get("title", "Untitled")
                     publication_year = str(work.get("publication_year", "2024"))
-                    doi_url = work.get("doi") or work.get("id") or ""
+                    doi_url = work.get("doi") or ""
+                    best_location = work.get("best_oa_location") or work.get("primary_location") or {}
+                    pdf_url = best_location.get("pdf_url") or ""
+                    landing_url = best_location.get("landing_page_url") or doi_url or work.get("id") or ""
 
                     # Reconstruct abstract from inverted index if present
                     abstract = ""
@@ -147,7 +152,8 @@ def fetch_papers_from_openalex(query: str, max_results: int = 3) -> list[dict]:
                         "authors": authors[:3],
                         "year": publication_year,
                         "abstract": abstract or title,
-                        "url": doi_url,
+                        "url": landing_url,
+                        "pdf_url": pdf_url,
                         "source": "OpenAlex"
                     })
     except Exception:
@@ -164,6 +170,7 @@ FALLBACK_PAPERS = [
         "year": "2017",
         "abstract": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.",
         "url": "https://arxiv.org/abs/1706.03762",
+        "pdf_url": "https://arxiv.org/pdf/1706.03762",
         "source": "arXiv"
     },
     {
@@ -172,6 +179,7 @@ FALLBACK_PAPERS = [
         "year": "2020",
         "abstract": "Large pre-trained language models can store factual knowledge in their parameters, and achieve state-of-the-art results when fine-tuned on downstream NLP tasks. However, their ability to access and precisely manipulate knowledge is still limited. We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) — models which combine parametric memory with non-parametric memory.",
         "url": "https://arxiv.org/abs/2005.11401",
+        "pdf_url": "https://arxiv.org/pdf/2005.11401",
         "source": "arXiv"
     },
     {
@@ -180,6 +188,7 @@ FALLBACK_PAPERS = [
         "year": "2018",
         "abstract": "We introduce a new language representation model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language representation models, BERT is designed to pre-train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers.",
         "url": "https://arxiv.org/abs/1810.04805",
+        "pdf_url": "https://arxiv.org/pdf/1810.04805",
         "source": "arXiv"
     },
     {
@@ -188,23 +197,23 @@ FALLBACK_PAPERS = [
         "year": "2021",
         "abstract": "An important paradigm of natural language processing is large-scale pre-training on general domain corpora and adaptation to downstream tasks. We propose Low-Rank Adaptation, or LoRA, which freezes the pre-trained model weights and injects trainable rank decomposition matrices into each layer of the Transformer architecture.",
         "url": "https://arxiv.org/abs/2106.09685",
+        "pdf_url": "https://arxiv.org/pdf/2106.09685",
         "source": "arXiv"
     }
 ]
 
 
 def fetch_papers(queries: list[str]) -> list[dict]:
-    """Fetch papers across queries (max 2 queries) from arXiv and OpenAlex, deduplicating by title, with robust fallbacks."""
+    """Fetch real papers across up to three queries and mark demo fallbacks explicitly."""
     seen_titles = set()
     all_papers = []
 
-    # Limit to 2 queries max to fail fast and avoid hanging
-    limited_queries = [q for q in queries if q][:2]
+    limited_queries = [q for q in queries if q][:3]
 
     for q in limited_queries:
         # Fetch from arXiv and OpenAlex
-        arxiv_results = fetch_papers_from_arxiv(q, max_results=3)
-        openalex_results = fetch_papers_from_openalex(q, max_results=3)
+        arxiv_results = fetch_papers_from_arxiv(q, max_results=5)
+        openalex_results = fetch_papers_from_openalex(q, max_results=5)
 
         for p in arxiv_results + openalex_results:
             t_lower = p["title"].lower()
@@ -217,6 +226,6 @@ def fetch_papers(queries: list[str]) -> list[dict]:
         t_lower = fp["title"].lower()
         if t_lower not in seen_titles:
             seen_titles.add(t_lower)
-            all_papers.append(fp)
+            all_papers.append({**fp, "is_fallback": True})
 
     return all_papers

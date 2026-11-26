@@ -6,3 +6,459 @@ INFO:     Started server process [4208]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+Loading weights:   0%|          | 0/2 [00:00<?, ?it/s]Loading weights: 100%|##########| 2/2 [00:00<?, ?it/s]
+[transformers] [1mDebertaV2ForSequenceClassification LOAD REPORT[0m from: desklib/ai-text-detector-v1.01
+Key                                                              | Status     |                                                                                         
+-----------------------------------------------------------------+------------+-----------------------------------------------------------------------------------------
+model.encoder.layer.{0...23}.attention.self.query_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.weight       | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.weight      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.weight             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.weight   | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.weight           | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.bias         | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.bias                                     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.bias     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.weight                 | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.bias             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.bias               | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.query_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.bias        | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.bias                   | UNEXPECTED |                                                                                         
+model.embeddings.word_embeddings.weight                          | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.bias                                  | UNEXPECTED |                                                                                         
+model.encoder.rel_embeddings.weight                              | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.weight                                | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.weight                                   | UNEXPECTED |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.weight     | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.weight    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.weight               | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.bias       | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.bias             | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.bias   | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.bias      | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.weight         | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.bias           | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.bias                 | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.weight           | MISSING    |                                                                                         
+pooler.dense.bias                                                | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.weight | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.weight                                 | MISSING    |                                                                                         
+deberta.embeddings.word_embeddings.weight                        | MISSING    |                                                                                         
+pooler.dense.weight                                              | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.weight                              | MISSING    |                                                                                         
+deberta.encoder.rel_embeddings.weight                            | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.bias                                   | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.bias                                | MISSING    |                                                                                         
+classifier.weight                                                | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1, 1024]) vs model:torch.Size([2, 1024])
+classifier.bias                                                  | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1]) vs model:torch.Size([2])            
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+- MISMATCH:	ckpt weights were loaded, but they did not match the original empty weight shapes.
+Loading weights:   0%|          | 0/2 [00:00<?, ?it/s]Loading weights: 100%|##########| 2/2 [00:00<?, ?it/s]
+[transformers] [1mDebertaV2ForSequenceClassification LOAD REPORT[0m from: desklib/ai-text-detector-v1.01
+Key                                                              | Status     |                                                                                         
+-----------------------------------------------------------------+------------+-----------------------------------------------------------------------------------------
+model.encoder.layer.{0...23}.attention.self.query_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.weight       | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.weight      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.weight             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.weight   | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.weight           | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.bias         | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.bias                                     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.bias     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.weight                 | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.bias             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.bias               | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.query_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.bias        | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.bias                   | UNEXPECTED |                                                                                         
+model.embeddings.word_embeddings.weight                          | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.bias                                  | UNEXPECTED |                                                                                         
+model.encoder.rel_embeddings.weight                              | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.weight                                | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.weight                                   | UNEXPECTED |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.weight     | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.weight    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.weight               | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.bias       | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.bias             | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.bias   | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.bias      | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.weight         | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.bias           | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.bias                 | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.weight           | MISSING    |                                                                                         
+pooler.dense.bias                                                | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.weight | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.weight                                 | MISSING    |                                                                                         
+deberta.embeddings.word_embeddings.weight                        | MISSING    |                                                                                         
+pooler.dense.weight                                              | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.weight                              | MISSING    |                                                                                         
+deberta.encoder.rel_embeddings.weight                            | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.bias                                   | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.bias                                | MISSING    |                                                                                         
+classifier.weight                                                | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1, 1024]) vs model:torch.Size([2, 1024])
+classifier.bias                                                  | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1]) vs model:torch.Size([2])            
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+- MISMATCH:	ckpt weights were loaded, but they did not match the original empty weight shapes.
+Loading weights:   0%|          | 0/2 [00:00<?, ?it/s]Loading weights: 100%|##########| 2/2 [00:00<?, ?it/s]
+[transformers] [1mDebertaV2ForSequenceClassification LOAD REPORT[0m from: desklib/ai-text-detector-v1.01
+Key                                                              | Status     |                                                                                         
+-----------------------------------------------------------------+------------+-----------------------------------------------------------------------------------------
+model.encoder.layer.{0...23}.attention.self.query_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.weight       | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.weight      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.weight             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.weight   | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.weight           | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.bias         | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.bias                                     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.bias     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.weight                 | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.bias             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.bias               | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.query_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.bias        | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.bias                   | UNEXPECTED |                                                                                         
+model.embeddings.word_embeddings.weight                          | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.bias                                  | UNEXPECTED |                                                                                         
+model.encoder.rel_embeddings.weight                              | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.weight                                | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.weight                                   | UNEXPECTED |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.weight     | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.weight    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.weight               | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.bias       | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.bias             | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.bias   | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.bias      | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.weight         | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.bias           | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.bias                 | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.weight           | MISSING    |                                                                                         
+pooler.dense.bias                                                | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.weight | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.weight                                 | MISSING    |                                                                                         
+deberta.embeddings.word_embeddings.weight                        | MISSING    |                                                                                         
+pooler.dense.weight                                              | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.weight                              | MISSING    |                                                                                         
+deberta.encoder.rel_embeddings.weight                            | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.bias                                   | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.bias                                | MISSING    |                                                                                         
+classifier.weight                                                | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1, 1024]) vs model:torch.Size([2, 1024])
+classifier.bias                                                  | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1]) vs model:torch.Size([2])            
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+- MISMATCH:	ckpt weights were loaded, but they did not match the original empty weight shapes.
+Loading weights:   0%|          | 0/2 [00:00<?, ?it/s]Loading weights: 100%|##########| 2/2 [00:00<?, ?it/s]
+[transformers] [1mDebertaV2ForSequenceClassification LOAD REPORT[0m from: desklib/ai-text-detector-v1.01
+Key                                                              | Status     |                                                                                         
+-----------------------------------------------------------------+------------+-----------------------------------------------------------------------------------------
+model.encoder.layer.{0...23}.attention.self.query_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.weight       | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.weight      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.weight             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.weight   | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.weight           | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.bias         | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.bias                                     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.bias     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.weight                 | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.bias             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.bias               | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.query_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.bias        | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.bias                   | UNEXPECTED |                                                                                         
+model.embeddings.word_embeddings.weight                          | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.bias                                  | UNEXPECTED |                                                                                         
+model.encoder.rel_embeddings.weight                              | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.weight                                | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.weight                                   | UNEXPECTED |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.weight     | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.weight    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.weight               | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.bias       | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.bias             | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.bias   | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.bias      | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.weight         | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.bias           | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.bias                 | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.weight           | MISSING    |                                                                                         
+pooler.dense.bias                                                | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.weight | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.weight                                 | MISSING    |                                                                                         
+deberta.embeddings.word_embeddings.weight                        | MISSING    |                                                                                         
+pooler.dense.weight                                              | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.weight                              | MISSING    |                                                                                         
+deberta.encoder.rel_embeddings.weight                            | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.bias                                   | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.bias                                | MISSING    |                                                                                         
+classifier.weight                                                | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1, 1024]) vs model:torch.Size([2, 1024])
+classifier.bias                                                  | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1]) vs model:torch.Size([2])            
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+- MISMATCH:	ckpt weights were loaded, but they did not match the original empty weight shapes.
+Loading weights:   0%|          | 0/2 [00:00<?, ?it/s]Loading weights: 100%|##########| 2/2 [00:00<?, ?it/s]
+[transformers] [1mDebertaV2ForSequenceClassification LOAD REPORT[0m from: desklib/ai-text-detector-v1.01
+Key                                                              | Status     |                                                                                         
+-----------------------------------------------------------------+------------+-----------------------------------------------------------------------------------------
+model.encoder.layer.{0...23}.attention.self.query_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.weight       | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.weight      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.weight             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.weight   | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.weight           | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.bias         | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.bias                                     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.bias     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.weight                 | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.bias             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.bias               | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.query_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.bias        | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.bias                   | UNEXPECTED |                                                                                         
+model.embeddings.word_embeddings.weight                          | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.bias                                  | UNEXPECTED |                                                                                         
+model.encoder.rel_embeddings.weight                              | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.weight                                | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.weight                                   | UNEXPECTED |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.weight     | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.weight    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.weight               | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.bias       | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.bias             | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.bias   | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.bias      | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.weight         | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.bias           | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.bias                 | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.weight           | MISSING    |                                                                                         
+pooler.dense.bias                                                | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.weight | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.weight                                 | MISSING    |                                                                                         
+deberta.embeddings.word_embeddings.weight                        | MISSING    |                                                                                         
+pooler.dense.weight                                              | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.weight                              | MISSING    |                                                                                         
+deberta.encoder.rel_embeddings.weight                            | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.bias                                   | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.bias                                | MISSING    |                                                                                         
+classifier.weight                                                | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1, 1024]) vs model:torch.Size([2, 1024])
+classifier.bias                                                  | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1]) vs model:torch.Size([2])            
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+- MISMATCH:	ckpt weights were loaded, but they did not match the original empty weight shapes.
+Loading weights:   0%|          | 0/2 [00:00<?, ?it/s]Loading weights: 100%|##########| 2/2 [00:00<?, ?it/s]
+[transformers] [1mDebertaV2ForSequenceClassification LOAD REPORT[0m from: desklib/ai-text-detector-v1.01
+Key                                                              | Status     |                                                                                         
+-----------------------------------------------------------------+------------+-----------------------------------------------------------------------------------------
+model.encoder.layer.{0...23}.attention.self.query_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.weight       | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.weight      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.weight             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.weight   | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.weight           | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.bias         | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.bias                                     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.bias     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.weight                 | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.bias             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.bias               | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.query_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.bias        | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.bias                   | UNEXPECTED |                                                                                         
+model.embeddings.word_embeddings.weight                          | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.bias                                  | UNEXPECTED |                                                                                         
+model.encoder.rel_embeddings.weight                              | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.weight                                | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.weight                                   | UNEXPECTED |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.weight     | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.weight    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.weight               | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.bias       | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.bias             | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.bias   | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.bias      | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.weight         | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.bias           | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.bias                 | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.weight           | MISSING    |                                                                                         
+pooler.dense.bias                                                | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.weight | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.weight                                 | MISSING    |                                                                                         
+deberta.embeddings.word_embeddings.weight                        | MISSING    |                                                                                         
+pooler.dense.weight                                              | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.weight                              | MISSING    |                                                                                         
+deberta.encoder.rel_embeddings.weight                            | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.bias                                   | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.bias                                | MISSING    |                                                                                         
+classifier.weight                                                | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1, 1024]) vs model:torch.Size([2, 1024])
+classifier.bias                                                  | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1]) vs model:torch.Size([2])            
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+- MISMATCH:	ckpt weights were loaded, but they did not match the original empty weight shapes.
+Loading weights:   0%|          | 0/2 [00:00<?, ?it/s]Loading weights: 100%|##########| 2/2 [00:00<?, ?it/s]
+[transformers] [1mDebertaV2ForSequenceClassification LOAD REPORT[0m from: desklib/ai-text-detector-v1.01
+Key                                                              | Status     |                                                                                         
+-----------------------------------------------------------------+------------+-----------------------------------------------------------------------------------------
+model.encoder.layer.{0...23}.attention.self.query_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.weight       | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.weight      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.weight             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.weight   | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.weight           | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.bias         | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.bias                                     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.bias     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.weight                 | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.bias             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.bias               | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.query_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.bias        | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.bias                   | UNEXPECTED |                                                                                         
+model.embeddings.word_embeddings.weight                          | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.bias                                  | UNEXPECTED |                                                                                         
+model.encoder.rel_embeddings.weight                              | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.weight                                | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.weight                                   | UNEXPECTED |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.weight     | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.weight    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.weight               | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.bias       | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.bias             | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.bias   | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.bias      | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.weight         | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.bias           | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.bias                 | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.weight           | MISSING    |                                                                                         
+pooler.dense.bias                                                | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.weight | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.weight                                 | MISSING    |                                                                                         
+deberta.embeddings.word_embeddings.weight                        | MISSING    |                                                                                         
+pooler.dense.weight                                              | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.weight                              | MISSING    |                                                                                         
+deberta.encoder.rel_embeddings.weight                            | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.bias                                   | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.bias                                | MISSING    |                                                                                         
+classifier.weight                                                | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1, 1024]) vs model:torch.Size([2, 1024])
+classifier.bias                                                  | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1]) vs model:torch.Size([2])            
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+- MISMATCH:	ckpt weights were loaded, but they did not match the original empty weight shapes.
+Loading weights:   0%|          | 0/2 [00:00<?, ?it/s]Loading weights: 100%|##########| 2/2 [00:00<?, ?it/s]
+[transformers] [1mDebertaV2ForSequenceClassification LOAD REPORT[0m from: desklib/ai-text-detector-v1.01
+Key                                                              | Status     |                                                                                         
+-----------------------------------------------------------------+------------+-----------------------------------------------------------------------------------------
+model.encoder.layer.{0...23}.attention.self.query_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.weight       | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.weight      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.weight             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.weight   | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.weight           | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.dense.bias         | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.bias                                     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.output.LayerNorm.bias     | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.value_proj.weight    | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.weight                 | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.intermediate.dense.bias             | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.LayerNorm.bias               | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.query_proj.bias      | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.attention.self.key_proj.bias        | UNEXPECTED |                                                                                         
+model.encoder.layer.{0...23}.output.dense.bias                   | UNEXPECTED |                                                                                         
+model.embeddings.word_embeddings.weight                          | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.bias                                  | UNEXPECTED |                                                                                         
+model.encoder.rel_embeddings.weight                              | UNEXPECTED |                                                                                         
+model.embeddings.LayerNorm.weight                                | UNEXPECTED |                                                                                         
+model.encoder.LayerNorm.weight                                   | UNEXPECTED |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.weight     | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.weight    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.value_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.weight               | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.dense.bias       | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.bias    | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.bias             | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.bias   | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.key_proj.bias      | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.self.query_proj.weight  | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.weight         | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.intermediate.dense.bias           | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.dense.bias                 | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.output.LayerNorm.weight           | MISSING    |                                                                                         
+pooler.dense.bias                                                | MISSING    |                                                                                         
+deberta.encoder.layer.{0...23}.attention.output.LayerNorm.weight | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.weight                                 | MISSING    |                                                                                         
+deberta.embeddings.word_embeddings.weight                        | MISSING    |                                                                                         
+pooler.dense.weight                                              | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.weight                              | MISSING    |                                                                                         
+deberta.encoder.rel_embeddings.weight                            | MISSING    |                                                                                         
+deberta.encoder.LayerNorm.bias                                   | MISSING    |                                                                                         
+deberta.embeddings.LayerNorm.bias                                | MISSING    |                                                                                         
+classifier.weight                                                | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1, 1024]) vs model:torch.Size([2, 1024])
+classifier.bias                                                  | MISMATCH   | Reinit due to size mismatch - ckpt: torch.Size([1]) vs model:torch.Size([2])            
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+- MISMATCH:	ckpt weights were loaded, but they did not match the original empty weight shapes.

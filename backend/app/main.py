@@ -1,3 +1,12 @@
+import os
+from pathlib import Path
+
+# Keep Hugging Face downloads and locks in this workspace instead of a potentially
+# read-only Windows profile cache. `data/*` is excluded from git.
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+os.environ.setdefault("HF_HOME", str(PROJECT_ROOT / "data" / "huggingface"))
+os.environ.setdefault("HF_HUB_CACHE", str(PROJECT_ROOT / "data" / "huggingface" / "hub"))
+
 from fastapi import FastAPI
 from app.routers.papers import router as papers_router
 from app.routers.plagiarism import router as plagiarism_router

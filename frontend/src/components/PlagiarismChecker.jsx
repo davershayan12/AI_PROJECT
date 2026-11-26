@@ -16,9 +16,15 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
   // Model Selector state
   const [selectedModel, setSelectedModel] = useState(() => {
     try {
-      return localStorage.getItem('researchradar_ai_model') || 'fast'
+      const savedModel = localStorage.getItem('researchradar_ai_model')
+      // Fast was the previous default; migrate it once to the academic classifier.
+      if (!localStorage.getItem('researchradar_ai_model_v3') && (!savedModel || savedModel === 'fast' || savedModel === 'e5-small')) {
+        localStorage.setItem('researchradar_ai_model_v3', '1')
+        return 'desklib-academic'
+      }
+      return savedModel || 'desklib-consensus'
     } catch {
-      return 'fast'
+      return 'desklib-consensus'
     }
   })
 
@@ -31,7 +37,7 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
   const modelsList = [
     {
       id: 'fast',
-      name: 'Fast Check (Default)',
+      name: 'Fast Check (Heuristic)',
       tag: 'instant',
       badgeColor: 'bg-emerald-400/20 text-emerald-400 border-emerald-400/30',
       description: 'Built-in statistical analysis of sentence length uniformity and academic transition markers.',
@@ -42,8 +48,8 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
       name: 'e5-small Detector',
       tag: 'a few seconds',
       badgeColor: 'bg-sky-400/20 text-sky-400 border-sky-400/30',
-      description: 'Compact open classifier trained on HC3 benchmark (~33M params, under 1 GB RAM).',
-      warning: 'Strong on common cases, weaker on polished academic writing. Indicative only.'
+      description: 'Compact open classifier (~33M parameters) for quick checks; its training examples are social-media text, not academic papers.',
+      warning: 'Useful as a second opinion, but less suited to research writing. Indicative only.'
     },
     {
       id: 'desklib-academic',
@@ -51,7 +57,7 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
       tag: 'several minutes on CPU',
       badgeColor: 'bg-amber-400/20 text-amber-400 border-amber-400/30',
       description: 'Fine-tuned DeBERTa-large trained specifically on academic papers and student essays.',
-      warning: 'First run downloads ~1.6 GB weights. On CPU, classification takes several minutes. Indicative only.'
+      warning: 'First run downloads about 1.75 GB. On CPU, a long paper may take several minutes. Indicative only.'
     },
     {
       id: 'desklib-general',
@@ -59,7 +65,15 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
       tag: 'several minutes on CPU',
       badgeColor: 'bg-slate-700 text-slate-200 border-slate-600',
       description: 'General-purpose DeBERTa-v3-large classifier leading the RAID benchmark.',
-      warning: 'First run downloads ~1.6 GB weights. Trained on general web text. Indicative only.'
+      warning: 'First run downloads about 1.75 GB. Trained for general English text. Indicative only.'
+    },
+    {
+      id: 'desklib-consensus',
+      name: 'Academic + General consensus',
+      tag: 'both models · slower',
+      badgeColor: 'bg-emerald-400/20 text-emerald-300 border-emerald-400/30',
+      description: 'Runs the academic and general classifiers and reports their average plus disagreement.',
+      warning: 'Requires both models to load and run. The score is still an estimate, not a calibrated authorship probability.'
     }
   ]
 

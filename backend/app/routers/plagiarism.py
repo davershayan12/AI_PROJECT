@@ -12,7 +12,7 @@ class PlagiarismRequest(BaseModel):
     doc_id: str | None = None
     text: str | None = None
     queries: list[str] | None = None
-    model_name: str | None = "fast"
+    model_name: str | None = "desklib-academic"
 
 
 @router.post("/check")
@@ -31,7 +31,7 @@ async def check_document_plagiarism(req: PlagiarismRequest):
         queries = extraction.get("queries", ["academic research", "machine learning"])
 
     try:
-        report = check_plagiarism(req.doc_id or "doc-default", doc_text, queries, model_name=req.model_name or "fast")
+        report = check_plagiarism(req.doc_id or "doc-default", doc_text, queries, model_name=req.model_name or "desklib-academic")
         return report
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Plagiarism check failed: {str(e)}")
