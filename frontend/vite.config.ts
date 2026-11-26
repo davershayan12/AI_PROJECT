@@ -6,8 +6,12 @@ import http from 'node:http'
 // Different installs/machines may have the backend on a different port, and a stale
 // old backend can be sitting on 8000. Probe for the one that actually serves our API.
 const CANDIDATE_BACKENDS = [
+  { host: '127.0.0.1', port: 8003 },
+  { host: 'localhost', port: 8003 },
+  { host: '127.0.0.1', port: 8002 },
   { host: '127.0.0.1', port: 8000 },
   { host: '127.0.0.1', port: 8001 },
+  { host: 'localhost', port: 8002 },
   { host: 'localhost', port: 8000 },
   { host: 'localhost', port: 8001 },
 ]
@@ -25,7 +29,7 @@ function probeBackend(backend: (typeof CANDIDATE_BACKENDS)[number]): Promise<boo
         let body = ''
         res.on('data', (c) => (body += c))
         res.on('end', () => {
-          const expectedRoutes = ['/api/papers/upload', '/api/plagiarism/check', '/api/chat', '/api/settings']
+          const expectedRoutes = ['/api/papers/upload', '/api/plagiarism/check', '/api/chat', '/api/settings', '/api/improve']
           resolve(res.statusCode === 200 && expectedRoutes.every((route) => body.includes(route)))
         })
       }

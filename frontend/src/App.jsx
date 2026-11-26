@@ -1,17 +1,19 @@
 import React, { useState } from 'react'
-import { Activity, Database, BookOpen, ShieldAlert, MessageSquare, Settings, FileText, Trash2, House, Search, ArrowUpRight, LayoutDashboard } from 'lucide-react'
+import { Activity, Database, BookOpen, ShieldAlert, MessageSquare, Settings, FileText, Trash2, House, Search, ArrowUpRight, LayoutDashboard, Sparkles } from 'lucide-react'
 import RelatedPapers from './components/RelatedPapers'
 import PlagiarismChecker from './components/PlagiarismChecker'
 import ChatPapers from './components/ChatPapers'
 import SettingsView from './components/SettingsView'
 import LandingPage from './components/LandingPage'
 import WorkspaceOverview from './components/WorkspaceOverview'
+import Improve from './components/Improve'
 
 const tabs = [
   { id: 'home', label: 'Home', icon: House },
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'related', label: 'Find papers', icon: BookOpen },
   { id: 'plagiarism', label: 'Similarity check', icon: ShieldAlert },
+  { id: 'improve', label: 'Improve', icon: Sparkles },
   { id: 'chat', label: 'Document chat', icon: MessageSquare },
   { id: 'settings', label: 'System status', icon: Settings },
 ]
@@ -47,6 +49,7 @@ export default function App() {
               {activeTab === 'overview' && <WorkspaceOverview onLaunch={setActiveTab} sharedDoc={sharedDoc} />}
               {activeTab === 'related' && <RelatedPapers sharedDoc={sharedDoc} setSharedDoc={setSharedDoc} />}
               {activeTab === 'plagiarism' && <PlagiarismChecker sharedDoc={sharedDoc} setSharedDoc={setSharedDoc} />}
+              {activeTab === 'improve' && <Improve sharedDoc={sharedDoc} onLaunch={setActiveTab} />}
               {activeTab === 'chat' && <ChatPapers sharedDoc={sharedDoc} />}
               {activeTab === 'settings' && <SettingsView />}
             </main>

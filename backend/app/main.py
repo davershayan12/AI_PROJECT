@@ -12,6 +12,7 @@ from app.routers.papers import router as papers_router
 from app.routers.plagiarism import router as plagiarism_router
 from app.routers.chat import router as chat_router
 from app.routers.settings import router as settings_router
+from app.routers.improve import router as improve_router
 
 app = FastAPI(title="ResearchRadar API")
 
@@ -19,6 +20,7 @@ app.include_router(papers_router)
 app.include_router(plagiarism_router)
 app.include_router(chat_router)
 app.include_router(settings_router)
+app.include_router(improve_router)
 
 
 @app.get("/health")

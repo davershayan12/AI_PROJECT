@@ -8,7 +8,9 @@ def extract_text_from_string(text: str) -> str:
     """Clean whitespace and formatting from raw text."""
     if not text:
         return ""
-    text = re.sub(r"\s+", " ", text)
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r" *\n *", "\n", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
 
 
