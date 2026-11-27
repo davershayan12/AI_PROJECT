@@ -91,7 +91,7 @@ def analyze_document(text: str, progress=lambda *_: None, on_rewrite=lambda *_: 
         for paragraph in _paragraphs(section):
             paragraph_count += 1
             local_issues = [item for item in issues if item.get("section_id") == section["id"] and item.get("start", 0) < paragraph["end"] and item.get("end", 0) > paragraph["start"]]
-            section_weak = section_scores.get(section["id"], 10) < 6.0
+            section_weak = section_scores.get(section["id"], 10) < 7.0
             if not local_issues and not section_weak:
                 continue
             weak_paragraphs.append((section, paragraph, local_issues))
@@ -115,8 +115,13 @@ def analyze_document(text: str, progress=lambda *_: None, on_rewrite=lambda *_: 
             )
             rewrite_item.update({"after": after, "status": "applied"})
         except Exception as error:
-            rewrite_item.update({"status": "failed", "error": str(error)[:200]})
+            rewrite_item.update({"after": "", "status": "failed", "error": str(error)[:200]})
         on_rewrite(dict(rewrite_item))
+
+    if weak_paragraphs and not any(item["status"] == "applied" and item["after"] for item in rewrites):
+        failures = [item.get("error", "Unknown rewrite error") for item in rewrites if item["status"] == "failed"]
+        detail = "; ".join(dict.fromkeys(failures)) or "No paragraph was eligible for editing."
+        raise RuntimeError(f"Qwen review finished, but no paragraph edit was applied: {detail}")
 
     total_words = sum(max(1, item["word_count"]) for item in section_results)
     overall_score = sum(item["score"] * max(1, item["word_count"]) for item in section_results) / max(1, total_words)

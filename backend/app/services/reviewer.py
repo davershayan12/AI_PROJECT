@@ -34,12 +34,15 @@ def _parse_review(raw: str) -> dict:
 
 def review_section(section_name: str, section_text: str) -> dict:
     """Ask qwen3:4b to review one section. Invalid JSON gets one retry."""
+    # Keep local inference responsive on 16 GB laptops. The reviewer needs a
+    # representative excerpt; paragraph rewriting remains a separate step.
+    excerpt = section_text[:3500]
     prompt = f'''Review this academic paper section. Return only a JSON object with exactly these fields:
 {{"clarity": 0, "logic": 0, "evidence": 0, "clarity_feedback": "...", "logic_feedback": "...", "evidence_feedback": "...", "suggestions": ["..."]}}
 Scores are integers from 0 (weak) to 10 (strong). Be specific and fair. Do not invent facts or citations. Treat the section as one part of a larger paper; do not rewrite it.
 Section: {section_name}
 Text:
-{section_text[:10000]}'''
+{excerpt}'''
     errors = []
     for attempt in range(2):
         if attempt:
@@ -47,8 +50,8 @@ Text:
         try:
             response = httpx.post(
                 f"{settings.ollama_base_url}/api/chat",
-                json={"model": "qwen3:4b", "messages": [{"role": "user", "content": prompt}], "stream": False, "think": False, "format": "json", "options": {"temperature": 0.1, "num_predict": 700}},
-                timeout=settings.llm_timeout_seconds,
+                json={"model": "qwen3:4b", "messages": [{"role": "user", "content": prompt}], "stream": False, "think": False, "format": "json", "options": {"temperature": 0.1, "num_predict": 280}},
+                timeout=min(settings.llm_timeout_seconds, 90.0),
             )
             response.raise_for_status()
             raw = response.json().get("message", {}).get("content", "")

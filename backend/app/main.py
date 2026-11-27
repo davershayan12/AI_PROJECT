@@ -1,4 +1,5 @@
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 # Keep Hugging Face downloads and locks in this workspace instead of a potentially
@@ -13,8 +14,16 @@ from app.routers.plagiarism import router as plagiarism_router
 from app.routers.chat import router as chat_router
 from app.routers.settings import router as settings_router
 from app.routers.improve import router as improve_router
+from app.routers.improve import initialize_jobs
 
-app = FastAPI(title="ResearchRadar API")
+
+@asynccontextmanager
+async def lifespan(_app):
+    initialize_jobs()
+    yield
+
+
+app = FastAPI(title="ResearchRadar API", lifespan=lifespan)
 
 app.include_router(papers_router)
 app.include_router(plagiarism_router)
