@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react'
-import { Activity, AlertCircle, ArrowDownToLine, Check, ChevronDown, Clock3, FileText, LoaderCircle, MousePointer2, Play, RotateCcw, Sparkles } from 'lucide-react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Activity, AlertCircle, ArrowDownToLine, Check, ChevronDown, Clock3, FileText, LoaderCircle, Play, RotateCcw, Sparkles } from 'lucide-react'
 
 const STAGES = [
   ['structure', 'Read sections'],
@@ -26,9 +26,37 @@ function draftParts(text, rewrites) {
 }
 
 function LiveText({ text }) {
-  const fractions = [0.22, 0.57, 0.9]
+  const anchorsRef = useRef(null)
+  const lastPositions = useRef(new Map())
+  const fractions = [0.13, 0.38, 0.63, 0.88]
   let offset = 0
+
+  useLayoutEffect(() => {
+    const root = anchorsRef.current
+    if (!root) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    root.querySelectorAll('.improve-cursor-anchor').forEach((anchor) => {
+      const pointer = anchor.querySelector('.improve-cursor-pointer')
+      if (!pointer) return
+      const rect = pointer.getBoundingClientRect()
+      const previous = lastPositions.current.get(anchor.dataset.cursorIndex)
+      if (previous && !reducedMotion) {
+        const dx = previous.x - rect.left
+        const dy = previous.y - rect.top
+        if (Math.abs(dx) + Math.abs(dy) > 3) {
+          pointer.getAnimations().forEach((animation) => animation.cancel())
+          pointer.animate(
+            [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
+            { duration: 190, easing: 'cubic-bezier(.2,.75,.25,1)' },
+          )
+        }
+      }
+      lastPositions.current.set(anchor.dataset.cursorIndex, { x: rect.left, y: rect.top })
+    })
+  }, [text])
+
   return <>
+    <span ref={anchorsRef} className="improve-live-text">
     {fractions.map((fraction, index) => {
       let end = Math.floor(text.length * fraction)
       if (index < fractions.length - 1) {
@@ -40,9 +68,10 @@ function LiveText({ text }) {
       end = Math.max(offset, Math.min(text.length, end))
       const chunk = text.slice(offset, end)
       offset = end
-      return <React.Fragment key={index}>{chunk}<span className={`improve-cursor-anchor cursor-${index + 1}`} aria-hidden="true"><span className="improve-cursor-tag"><MousePointer2 size={12} /><b>Qwen</b></span><i /></span></React.Fragment>
+      return <React.Fragment key={index}>{chunk}<span className={`improve-cursor-anchor cursor-${index + 1}`} data-cursor-index={index} aria-hidden="true"><svg className="improve-cursor-pointer" viewBox="0 0 20 25" focusable="false"><path d="M2 1.5v18l5-4.8 3.2 7.1 3.1-1.4-3.1-7.1 7-.1L2 1.5Z" /></svg><span className="improve-cursor-tag">Qwen</span></span></React.Fragment>
     })}
     {text.slice(offset)}
+    </span>
   </>
 }
 
