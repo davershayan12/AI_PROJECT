@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Activity, Database, BookOpen, ShieldAlert, MessageSquare, Settings, FileText, Trash2, House, Search, ArrowUpRight, LayoutDashboard, Sparkles } from 'lucide-react'
 import RelatedPapers from './components/RelatedPapers'
 import PlagiarismChecker from './components/PlagiarismChecker'
@@ -22,9 +22,37 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('home')
   const [sharedDoc, setSharedDoc] = useState(null)
 
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.add('rr-scroll-motion-ready')
+    const reveal = (scope = document) => {
+      const candidates = [
+        ...(scope.matches?.('[data-scroll-reveal]:not(.is-revealed)') ? [scope] : []),
+        ...(scope.querySelectorAll?.('[data-scroll-reveal]:not(.is-revealed)') || []),
+      ]
+      candidates.forEach((element) => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+        element.classList.add('is-revealed')
+      } else observer.observe(element)
+      })
+    }
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (!entry.isIntersecting) return
+      entry.target.classList.add('is-revealed')
+      observer.unobserve(entry.target)
+    }), { threshold: 0.12, rootMargin: '0px 0px -36px 0px' })
+    reveal()
+    const mutations = new MutationObserver((entries) => entries.forEach((entry) => entry.addedNodes.forEach((node) => {
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        reveal(node)
+      }
+    })))
+    mutations.observe(document.body, { childList: true, subtree: true })
+    return () => { observer.disconnect(); mutations.disconnect(); root.classList.remove('rr-scroll-motion-ready') }
+  }, [activeTab])
+
   return (
     <div className={`${activeTab === 'home' ? 'min-h-dvh bg-base text-text-main flex flex-col' : 'workspace-shell min-h-dvh flex flex-col text-white'} selection:bg-accent selection:text-slate-950`}>
-      {activeTab !== 'home' && <video className="workspace-bg-video" autoPlay muted loop playsInline aria-hidden="true"><source src="https://cdn.jiro.build/Kelo/Hero%202%20Video.mp4" type="video/mp4" /></video>}
       {activeTab === 'home' ? <LandingPage onLaunch={setActiveTab} /> : (
         <div className="workspace-app">
           <aside className="workspace-sidebar">

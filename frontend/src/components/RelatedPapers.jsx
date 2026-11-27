@@ -133,7 +133,7 @@ export default function RelatedPapers({ sharedDoc, setSharedDoc }) {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       {/* Hero Upload & Sample Box */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
+      <section data-scroll-reveal className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
         <div className="mb-7 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-center gap-4">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-accent">
@@ -218,7 +218,7 @@ export default function RelatedPapers({ sharedDoc, setSharedDoc }) {
 
       {/* Analysis Details Card */}
       {uploadResult && (
-        <section className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
+        <section data-scroll-reveal className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
           <div className="flex items-center justify-between border-b border-slate-800 pb-4">
             <div className="flex items-center gap-3.5">
               <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-300">
@@ -257,7 +257,7 @@ export default function RelatedPapers({ sharedDoc, setSharedDoc }) {
 
       {/* Results Section */}
       {(searching || papers.length > 0) && (
-        <section className="space-y-6">
+        <section data-scroll-reveal className="space-y-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="flex size-10 items-center justify-center rounded-xl bg-slate-800 text-accent">
@@ -277,7 +277,7 @@ export default function RelatedPapers({ sharedDoc, setSharedDoc }) {
 
           <div className="grid gap-5">
             {papers.map((paper, idx) => (
-              <article key={idx} className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
+              <article data-scroll-reveal style={{ '--scroll-delay': `${Math.min(idx, 4) * 55}ms` }} key={idx} className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                   <div className="space-y-2 flex-1">
                     <div className="flex items-center gap-2.5 flex-wrap">
@@ -322,7 +322,7 @@ export default function RelatedPapers({ sharedDoc, setSharedDoc }) {
         </section>
       )}
       {uploadResult && !searching && papers.length === 0 && !error && (
-        <section role="status" className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+        <section data-scroll-reveal role="status" className="rounded-xl border border-slate-800 bg-slate-900 p-6">
           <h3 className="text-base font-semibold text-text-main">No related papers found</h3>
           <p className="mt-2 text-sm text-accent-soft">Try one of the sample searches or choose a different paper above.</p>
         </section>

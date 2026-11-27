@@ -219,8 +219,8 @@ export default function Improve({ sharedDoc, onLaunch }) {
   const finishedStages = new Set(events.filter((event) => event.stage !== job?.stage).map((event) => event.stage))
   const lastEdit = rewrites.find((item) => item.status === 'editing')
 
-  return <section className="improve-page">
-    <header className="improve-heading">
+  return <section className="improve-page" data-scroll-reveal>
+    <header className="improve-heading" data-scroll-reveal>
       <div className="improve-title-block">
         <span className="improve-eyebrow"><Sparkles size={13} /> QWEN PAPER EDITOR</span>
         <h1>Improve your paper</h1>
@@ -238,7 +238,7 @@ export default function Improve({ sharedDoc, onLaunch }) {
     {sharedDoc && sourceText.trim() && <>
       {error && <div className="improve-inline-error"><AlertCircle size={16} />{error}</div>}
       {job?.status === 'failed' && <div className="improve-inline-error"><AlertCircle size={16} />{job.message}</div>}
-      <section className="improve-live-card" aria-live="polite" aria-label="Qwen editing progress">
+      <section className="improve-live-card" data-scroll-reveal aria-live="polite" aria-label="Qwen editing progress">
         <div className="improve-live-head"><div><span className="improve-eyebrow"><Activity size={13} /> {running ? 'QWEN IS EDITING' : result ? 'EDIT COMPLETE' : 'READY'}</span><b>{running ? (lastEdit ? `Editing ${lastEdit.section_name}` : latestEvent?.message || 'Reviewing your paper') : result ? `${appliedCount} paragraph${appliedCount === 1 ? '' : 's'} updated` : `Original paper · ${sourceText.trim().split(/\s+/).length.toLocaleString()} words`}</b></div>{running && <strong>{job.progress || 0}%</strong>}{result?.overall_score != null && <strong>{result.overall_score}<small>/10</small></strong>}</div>
         {running && <div className="improve-progress" role="progressbar" aria-valuenow={job.progress || 0} aria-valuemin="0" aria-valuemax="100"><span style={{ transform: `scaleX(${(job.progress || 0) / 100})` }} /></div>}
         {running && <div className="improve-stage-strip">{STAGES.map(([id, label]) => {
@@ -249,7 +249,7 @@ export default function Improve({ sharedDoc, onLaunch }) {
         {result && <small className="improve-source-note">Your source paper stays unchanged. Download DOCX contains the edited draft.</small>}
       </section>
 
-      <section className="improve-paper-shell" aria-label="Research paper editor">
+      <section className="improve-paper-shell" data-scroll-reveal aria-label="Research paper editor">
         <div className="improve-paper-toolbar"><div className="improve-paper-identity"><FileText size={16} /><div><b>{filename}</b><span>{result ? 'Edited draft · source preserved' : 'Research paper · local preview'}</span></div></div><div className={`improve-document-state ${running ? 'editing' : result ? 'complete' : ''}`}>{running ? <><i className="improve-live-dot" /> Editing live</> : result ? <><Check size={13} /> Ready</> : 'Original'}</div></div>
         <article className="improve-paper-document">
           <header className="improve-paper-document-head"><small>RESEARCH PAPER</small><span>{filename}</span></header>
@@ -264,19 +264,19 @@ export default function Improve({ sharedDoc, onLaunch }) {
         </article>
       </section>
 
-      {result && <details className="improve-review-details">
+      {result && <details data-scroll-reveal className="improve-review-details">
         <summary><span><b>Review details</b><small>{result.sections.length} sections · {issueList.length} notes · score {result.overall_score}/10</small></span><ChevronDown size={16} /></summary>
         <div className="improve-review-content">
           <section><h2>Section scores</h2>{result.sections.map((section) => <div className="improve-detail-row" key={section.id}><span>{section.name}</span><b>{section.score}/10</b></div>)}<p className="improve-tool-status">LanguageTool: {result.language_tool_status.join('; ')} · Readability: {result.readability[0]?.method || 'unavailable'} · Citations: {result.citation_summary.in_text_citations} in text / {result.citation_summary.reference_entries} references</p></section>
           <section><h2>Review notes</h2>{issueList.length ? issueList.map((issue) => <button key={issue.id} type="button" onClick={() => jumpToIssue(issue)} className={`improve-issue ${activeIssue === issue.id ? 'active' : ''}`}><span>{issue.category}</span><b>{issue.message}</b></button>) : <p className="improve-tool-status">No review notes.</p>}</section>
         </div>
       </details>}
-      {result && rewrites.some((item) => item.status === 'applied' && item.after) && <section className="improve-edit-review" aria-label="Review Qwen edits">
+      {result && rewrites.some((item) => item.status === 'applied' && item.after) && <section data-scroll-reveal className="improve-edit-review" aria-label="Review Qwen edits">
         <div className="improve-edit-review-heading"><div><b>Review paragraph edits</b><small>Accept changes into this downloaded draft, or reject them.</small></div></div>
         {displayedRewrites.filter((item) => item.status === 'applied' && item.after).map((item) => {
           const accepted = Object.prototype.hasOwnProperty.call(acceptedEdits, item.id) && acceptedEdits[item.id] !== item.before
           const rejected = item.after === item.before
-          return <article className="improve-edit-card" key={item.id}>
+          return <article data-scroll-reveal key={item.id} className="improve-edit-card">
             <div className="improve-edit-card-heading"><b>{item.section_name}</b><span>{accepted ? 'Accepted' : rejected ? 'Rejected' : 'Suggested edit'}</span></div>
             <div className="improve-edit-diff"><div><small>BEFORE</small><p>{item.before}</p></div><div><small>{rejected ? 'ORIGINAL KEPT' : 'QWEN EDIT'}</small><p>{item.after}</p></div></div>
             <div className="improve-edit-actions"><button className="improve-secondary" type="button" onClick={() => rejectEdit(item)}><RotateCcw size={14} /> Reject</button><button className="improve-primary" type="button" disabled={accepted} onClick={() => acceptEdit(item)}><Check size={14} /> {accepted ? 'Accepted' : 'Accept edit'}</button></div>

@@ -234,7 +234,7 @@ export default function PaperReview({ report, paperText, fileName, isScanning })
     [paperText, flags, aiPassages, selectedAnnotation, selectAnnotation]
   )
 
-  return <section className="paper-review" aria-label="Paper review panel">
+  return <section data-scroll-reveal className="paper-review" aria-label="Paper review panel">
     <div className="paper-review-toolbar">
       <div className="paper-breadcrumb"><FileText size={14} /><span>DOCUMENTS</span><i>/</i><b>{fileName || 'RESEARCH_PAPER'}</b></div>
       <div className="paper-toolbar-actions">

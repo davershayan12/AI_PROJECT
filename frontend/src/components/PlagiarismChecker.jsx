@@ -194,7 +194,7 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       {/* Input Box */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
+      <section data-scroll-reveal className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
         <div className="mb-7 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-center gap-4">
             <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-accent">
@@ -327,7 +327,7 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
         )}
       </section>
 
-      <PaperReview report={report} paperText={text} fileName={uploadedInfo?.filename || file?.name || sharedDoc?.filename} isScanning={loading} />
+      <div data-scroll-reveal><PaperReview report={report} paperText={text} fileName={uploadedInfo?.filename || file?.name || sharedDoc?.filename} isScanning={loading} /></div>
     </div>
   )
 }

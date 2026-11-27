@@ -26,7 +26,7 @@ export default function SettingsView() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
+      <section data-scroll-reveal className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
           <div className="flex items-center gap-3.5">
             <div className="flex size-10 items-center justify-center rounded-xl bg-slate-800 text-accent">
@@ -52,7 +52,7 @@ export default function SettingsView() {
             <div className="h-4 w-64 rounded bg-slate-800" />
           </div>
         ) : config ? (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div data-scroll-reveal className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* LLM Config */}
             <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-950 p-5">
               <div className="flex items-center gap-2.5 text-sm font-semibold text-text-main">

@@ -154,7 +154,7 @@ export default function ChatPapers({ sharedDoc }) {
 
   return (
     <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2.1fr)_minmax(245px,.9fr)]">
-      <section className="flex min-h-[70dvh] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 lg:min-h-[680px]">
+      <section data-scroll-reveal className="flex min-h-[70dvh] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 lg:min-h-[680px]">
         {/* Chat Header */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 bg-slate-950 p-4">
           <div className="flex items-center gap-3.5">
@@ -242,8 +242,8 @@ export default function ChatPapers({ sharedDoc }) {
       </section>
 
       {/* Sidebar Info (1 column) */}
-      <aside className="h-fit space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-5">
-        <section aria-label="Saved conversations">
+      <aside data-scroll-reveal className="h-fit space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+        <section data-scroll-reveal aria-label="Saved conversations">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-text-main"><MessageSquarePlus className="size-4 text-accent" />Saved conversations</h3>
             <button type="button" onClick={startConversation} aria-label="Start a new conversation" className="rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-slate-800"><MessageSquarePlus className="size-4" /></button>

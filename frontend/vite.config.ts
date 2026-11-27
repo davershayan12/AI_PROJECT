@@ -112,4 +112,18 @@ export default defineConfig({
   server: {
     port: 5173,
   },
+  build: {
+    // The 3D renderer ships as an intentional, split WebGL vendor chunk (~753 kB / ~193 kB gzip).
+    chunkSizeWarningLimit: 800,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('/node_modules/three/')) return 'vendor-three'
+          if (id.includes('/node_modules/@react-three/') || /node_modules\/(suspend-react|zustand)\//.test(id)) return 'vendor-r3f'
+          if (id.includes('/node_modules/gsap/')) return 'vendor-gsap'
+          if (id.includes('/node_modules/lenis/')) return 'vendor-lenis'
+        },
+      },
+    },
+  },
 })
