@@ -134,7 +134,7 @@ export default function PaperReview({ report, paperText, fileName, isScanning })
       const body = bodyRef.current
       const mark = findMark(body, selectedAnnotation)
       const row = [...(body?.querySelectorAll('[data-finding-id]') || [])].find((item) => item.dataset.findingId === selectedAnnotation?.id)
-      const canvas = body?.querySelector('.paper-canvas')
+      const canvas = body?.querySelector('.paper-doc-canvas')
       const list = body?.querySelector('.paper-finding-list')
       if (!body || !mark || !row || !canvas || !list || activeTab !== 'Findings') {
         setConnector((current) => current ? null : current)
@@ -205,7 +205,7 @@ export default function PaperReview({ report, paperText, fileName, isScanning })
         const offset = targetRect.top - containerRect.top - container.clientHeight * 0.38 + targetRect.height / 2
         container.scrollTo({ top: container.scrollTop + offset, behavior: 'smooth' })
       }
-      scrollWithin(body?.querySelector('.paper-canvas'), targetMark)
+      scrollWithin(body?.querySelector('.paper-doc-canvas'), targetMark)
       scrollWithin(body?.querySelector('.paper-finding-list'), row)
     })
   }, [])
@@ -214,7 +214,7 @@ export default function PaperReview({ report, paperText, fileName, isScanning })
     updateConnector()
     const body = bodyRef.current
     if (!body) return undefined
-    const canvas = body.querySelector('.paper-canvas')
+    const canvas = body.querySelector('.paper-doc-canvas')
     const list = body.querySelector('.paper-finding-list')
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateConnector) : null
     ;[body, canvas, body.querySelector('.paper-document'), body.querySelector('.paper-inspector'), list].filter(Boolean).forEach((element) => observer?.observe(element))
@@ -248,7 +248,7 @@ export default function PaperReview({ report, paperText, fileName, isScanning })
     {isScanning && <div className="paper-progress"><span /></div>}
 
     <div className="paper-review-body" ref={bodyRef}>
-      <div className="paper-canvas">
+      <div className="paper-doc-canvas">
         <article className="paper-document" style={{ '--paper-zoom': zoom / 100 }}>
           <p className="paper-journal">RESEARCHRADAR · EXTRACTED TEXT PREVIEW</p>
           <div className="paper-rule" />
