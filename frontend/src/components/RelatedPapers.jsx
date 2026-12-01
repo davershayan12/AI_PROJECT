@@ -131,201 +131,128 @@ export default function RelatedPapers({ sharedDoc, setSharedDoc }) {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      {/* Hero Upload & Sample Box */}
-      <section data-scroll-reveal className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
-        <div className="mb-7 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-accent">
-              <BookOpen className="size-5" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="mb-1 text-sm font-medium text-accent">Literature discovery</p>
-              <h2 className="text-2xl font-bold text-text-main">Find related research</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-accent-soft">Upload a paper to find related work from arXiv and OpenAlex, ranked by relevance to your document.</p>
-            </div>
-          </div>
+    <div className="ws-page">
+      <header className="ws-page-head">
+        <div>
+          <p className="ws-eyebrow">Literature discovery</p>
+          <h1 className="ws-title">Find related research</h1>
+          <p className="ws-lede">Upload a paper and we rank arXiv and OpenAlex results by how close they sit to your document.</p>
+        </div>
+      </header>
 
-          {/* Sample Loaders */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <span className="text-sm font-medium text-accent-soft flex items-center gap-1.5">
-              <Zap className="size-4" aria-hidden="true" />
-              Try a sample
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {samplePapers.map((sp, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => loadSample(sp)}
-                  disabled={loading}
-                  className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
-                >
-                  Sample {idx + 1}
-                </button>
-              ))}
-            </div>
+      <section className="ws-panel">
+        <div className="ws-panel__head">
+          <div>
+            <h2 className="ws-panel__title">Source paper</h2>
+            <p className="ws-hint">Analyse once; the document then feeds every tool.</p>
+          </div>
+          <div className="ws-samples">
+            <span className="ws-hint">Try a sample</span>
+            {samplePapers.map((sp, idx) => (
+              <button key={idx} type="button" onClick={() => loadSample(sp)} disabled={loading} className="ws-chip ws-chip--btn">
+                Sample {idx + 1}
+              </button>
+            ))}
           </div>
         </div>
 
-        <form onSubmit={handleUpload} className="space-y-6">
-          <div className="group relative cursor-pointer rounded-xl border border-dashed border-slate-600 bg-slate-950 px-5 py-9 text-center hover:border-accent focus-within:border-accent">
-            <input
-              type="file"
-              aria-label="Choose a research paper"
-              accept=".pdf,.docx,.txt"
-              onChange={handleFileChange}
-              className="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
-            />
-            <div className="pointer-events-none flex flex-col items-center gap-3">
-              <div className="flex size-12 items-center justify-center rounded-xl bg-slate-800 text-accent">
-                <Upload className="size-5" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-base font-semibold text-text-main">
-                  {file ? file.name : sharedDoc ? `Active Document: ${sharedDoc.filename || sharedDoc.title}` : 'Drag & drop your research paper here, or click to browse'}
-                </p>
-                <p className="mt-1 text-sm text-accent-soft">PDF, DOCX or TXT · up to 15 MB</p>
-              </div>
-            </div>
-          </div>
+        <div className="ws-panel__body">
+          <form onSubmit={handleUpload} className="ws-form">
+            <label className="ws-drop">
+              <input
+                type="file"
+                aria-label="Choose a research paper"
+                accept=".pdf,.docx,.txt"
+                onChange={handleFileChange}
+              />
+              <span className="ws-drop__icon"><Upload size={16} aria-hidden="true" /></span>
+              <span className="ws-drop__title">
+                {file ? file.name : sharedDoc ? 'Active document: ' + (sharedDoc.filename || sharedDoc.title) : 'Drop a paper here, or click to browse'}
+              </span>
+              <span className="ws-drop__meta">PDF · DOCX · TXT — up to 15 MB</span>
+            </label>
 
-          <button
-            type="submit"
-            disabled={!file || loading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3.5 text-sm font-semibold text-slate-950 hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {loading ? (
-              <>
-                <RefreshCw className="size-5 animate-spin" />
-                <span>{loadingStep || 'Processing document & finding related papers...'}</span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="size-5" />
-                <span>Analyze Document & Find Related Literature Instantly</span>
-              </>
-            )}
-          </button>
-        </form>
+            <button type="submit" className="ws-btn ws-btn--primary ws-btn--block" disabled={!file || loading}>
+              {loading ? (
+                <><RefreshCw size={14} className="ws-spin" aria-hidden="true" /><span>{loadingStep || 'Processing document…'}</span></>
+              ) : (
+                <><Sparkles size={14} aria-hidden="true" /><span>Analyse and find related work</span></>
+              )}
+            </button>
 
-        {error && (
-          <div className="mt-6 p-4 rounded-xl bg-red-950/40 border border-red-500/30 text-red-300 flex items-center gap-3">
-            <AlertCircle className="size-5 text-red-400 shrink-0" />
-            <p className="text-sm">{error}</p>
-          </div>
-        )}
+            {error && <div className="ws-error" role="alert"><AlertCircle size={15} aria-hidden="true" /><p>{error}</p></div>}
+          </form>
+        </div>
       </section>
 
-      {/* Analysis Details Card */}
       {uploadResult && (
-        <section data-scroll-reveal className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-            <div className="flex items-center gap-3.5">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-300">
-                <CheckCircle2 className="size-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-semibold text-text-main">Paper ready to use</h3>
-                <p className="text-sm text-accent-soft">This document is indexed for paper search, similarity checks, and chat.</p>
-              </div>
-            </div>
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-800 px-2.5 py-1.5 text-sm font-medium tabular-nums text-slate-200">
-              <Layers className="size-3.5 text-accent" />
-              {uploadResult.chunk_count} text chunks
-            </span>
+        <section className="ws-section">
+          <div className="ws-section-head">
+            <h2>Indexed document</h2>
+            <span className="ws-chip"><Layers size={11} aria-hidden="true" />{uploadResult.chunk_count} chunks</span>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-5 md:col-span-1">
-              <p className="text-sm font-medium text-accent-soft">Paper topic</p>
-              <p className="text-base font-semibold leading-snug text-text-main">{uploadResult.title}</p>
-            </div>
-
-            <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950 p-5 md:col-span-2">
-              <p className="text-sm font-medium text-accent-soft">Search terms</p>
-              <div className="flex flex-wrap gap-2">
-                {uploadResult.queries.map((q, idx) => (
-                  <span key={idx} className="rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-200">
-                    {q}
-                  </span>
-                ))}
+          <div className="ws-panel">
+            <div className="ws-panel__body ws-stack">
+              <p className="ws-inline ws-indexed-title"><CheckCircle2 size={15} aria-hidden="true" />{uploadResult.title}</p>
+              <div className="ws-samples">
+                {uploadResult.queries.map((query, idx) => <span key={idx} className="ws-chip">{query}</span>)}
               </div>
             </div>
           </div>
         </section>
       )}
 
-      {/* Results Section */}
       {(searching || papers.length > 0) && (
-        <section data-scroll-reveal className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-slate-800 text-accent">
-                <Search className="size-5" aria-hidden="true" />
-              </div>
-              <h3 className="text-xl font-semibold text-text-main">
-                Related papers <span className="text-base font-normal tabular-nums text-accent-soft">({papers.length})</span>
-              </h3>
-            </div>
-            {searching && (
-              <div className="flex items-center gap-2.5 text-xs bg-slate-900 px-4 py-2 rounded-xl border border-slate-800 text-accent shadow-sm">
-                <RefreshCw className="size-4 animate-spin" />
-                <span>Querying arXiv & OpenAlex & ranking by semantic similarity...</span>
-              </div>
-            )}
+        <section className="ws-section">
+          <div className="ws-section-head">
+            <h2>Related papers</h2>
+            <span>{searching ? 'Ranking results…' : papers.length + ' ranked by similarity'}</span>
           </div>
 
-          <div className="grid gap-5">
+          {searching && (
+            <div className="ws-note" role="status">
+              <RefreshCw size={14} className="ws-spin" aria-hidden="true" />
+              <span>Querying arXiv and OpenAlex, then ranking by semantic similarity.</span>
+            </div>
+          )}
+
+          {searching && papers.length === 0 && (
+            <div className="ws-skeleton" aria-hidden="true"><span /><span /><span /></div>
+          )}
+
+          <div className="ws-results">
             {papers.map((paper, idx) => (
-              <article data-scroll-reveal style={{ '--scroll-delay': `${Math.min(idx, 4) * 55}ms` }} key={idx} className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
-                <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-                  <div className="space-y-2 flex-1">
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-medium tabular-nums text-accent">
-                        {paper.source} • {paper.year}
-                      </span>
-                      {paper.authors && paper.authors.length > 0 && (
-                        <span className="text-xs text-accent-soft font-medium">
-                          {paper.authors.join(', ')}
-                        </span>
-                      )}
+              <article key={idx} className="ws-result">
+                <div className="ws-result__top">
+                  <div>
+                    <div className="ws-result__meta">
+                      <span className="ws-chip">{paper.source} · {paper.year}</span>
+                      {paper.authors?.length > 0 && <span>{paper.authors.join(', ')}</span>}
                     </div>
-                    <h4 className="text-lg font-semibold leading-snug text-text-main">{paper.title}</h4>
+                    <h3 className="ws-result__title">{paper.title}</h3>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0 self-start">
-                    <span className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold tabular-nums text-accent">
-                      {Math.round((paper.similarity_score || 0) * 100)}% relevance
-                    </span>
-                  </div>
+                  <p className="ws-result__score">
+                    {Math.round((paper.similarity_score || 0) * 100)}%<small>match</small>
+                  </p>
                 </div>
-
-                <p className="text-sm text-accent-soft line-clamp-3 leading-relaxed">
-                  {paper.abstract}
-                </p>
-
+                {paper.abstract && <p className="ws-result__abstract">{paper.abstract}</p>}
                 {paper.url && (
-                  <div className="pt-2 flex justify-end">
-                    <a
-                      href={paper.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800"
-                    >
-                      <span>Access Full Paper</span>
-                      <ExternalLink className="size-3.5" />
-                    </a>
-                  </div>
+                  <a href={paper.url} target="_blank" rel="noopener noreferrer" className="ws-result__link">
+                    Read the full paper<ExternalLink size={12} aria-hidden="true" />
+                  </a>
                 )}
               </article>
             ))}
           </div>
         </section>
       )}
+
       {uploadResult && !searching && papers.length === 0 && !error && (
-        <section data-scroll-reveal role="status" className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-          <h3 className="text-base font-semibold text-text-main">No related papers found</h3>
-          <p className="mt-2 text-sm text-accent-soft">Try one of the sample searches or choose a different paper above.</p>
-        </section>
+        <div className="ws-empty" role="status">
+          <span className="ws-empty__icon"><Search size={17} aria-hidden="true" /></span>
+          <h3>No related papers found</h3>
+          <p>Try one of the sample searches, or upload a different paper above.</p>
+        </div>
       )}
     </div>
   )

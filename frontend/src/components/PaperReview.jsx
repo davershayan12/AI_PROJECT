@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState, ViewTransition, startTransition } from 'react'
 import { Bot, ExternalLink, FileSearch, FileText, Fingerprint, LoaderCircle, ShieldCheck } from 'lucide-react'
 
 function findMark(body, annotation) {
@@ -234,7 +234,10 @@ export default function PaperReview({ report, paperText, fileName, isScanning })
     [paperText, flags, aiPassages, selectedAnnotation, selectAnnotation]
   )
 
-  return <section data-scroll-reveal className="paper-review" aria-label="Paper review panel">
+  // Tab switches run inside a transition so the inspector cross-fades instead of jumping.
+  const switchTab = (tab) => { if (tab !== activeTab) startTransition(() => setActiveTab(tab)) }
+
+  return <section className="paper-review" aria-label="Paper review panel">
     <div className="paper-review-toolbar">
       <div className="paper-breadcrumb"><FileText size={14} /><span>DOCUMENTS</span><i>/</i><b>{fileName || 'RESEARCH_PAPER'}</b></div>
       <div className="paper-toolbar-actions">
@@ -258,7 +261,8 @@ export default function PaperReview({ report, paperText, fileName, isScanning })
       </div>
 
       <aside className="paper-inspector">
-        <div className="paper-tabs" role="tablist" aria-label="Review details">{['Findings', 'Sources', 'Report'].map((tab) => <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)}>{tab}</button>)}</div>
+        <div className="paper-tabs" role="tablist" aria-label="Review details">{['Findings', 'Sources', 'Report'].map((tab) => <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} onClick={() => switchTab(tab)}>{tab}</button>)}</div>
+        <ViewTransition key={activeTab} enter="ws-vt-panel-in" exit="ws-vt-panel-out" default="none">
         {!report && <div className="paper-inspector-empty">{isScanning ? <><LoaderCircle className="animate-spin" size={18} /><b>Checking your paper</b><span>Similarity and AI signals will appear here when the analysis finishes.</span></> : <><Fingerprint size={20} /><b>No findings yet</b><span>Run a check to inspect similarity matches and the document-level AI signal.</span></>}</div>}
 
         {report && activeTab === 'Findings' && <div className="paper-finding-list">
@@ -306,6 +310,7 @@ export default function PaperReview({ report, paperText, fileName, isScanning })
 
         {selectedSource && activeTab === 'Findings' && <div className="paper-source-detail"><span className="paper-detail-kicker">SELECTED SOURCE MATCH</span><b>{selectedSource.source?.title || 'Reference source'}</b><p>{selectedSource.reference_excerpt || 'A matching reference passage is unavailable.'}</p>{usableSourceUrl(selectedSource.source) ? <a href={usableSourceUrl(selectedSource.source)} target="_blank" rel="noopener noreferrer">View possible source <ExternalLink size={12} /></a> : <small>Source URL unavailable</small>}</div>}
         {selectedAi && activeTab === 'Findings' && <div className={`paper-ai-detail ${selectedAi.level || 'moderate'}`}><span className="paper-detail-kicker">WHY THIS PASSAGE IS HIGHLIGHTED</span><b>{selectedAi.level === 'high' ? 'High AI signal' : 'Moderate AI signal'} · {Math.round((selectedAi.score || 0) * 100)}%</b><p>{selectedAi.reason}</p><small>The classifier provides a score for the passage; it does not explain individual words or prove who wrote them.</small></div>}
+        </ViewTransition>
       </aside>
 
       {connector && <svg className={`paper-connector-layer ${connector.tone === 'ai' ? 'ai' : 'source'}`} viewBox={`0 0 ${connector.width} ${connector.height}`} preserveAspectRatio="none" aria-hidden="true">

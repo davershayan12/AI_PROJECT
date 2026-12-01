@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { ShieldAlert, CheckCircle, ExternalLink, RefreshCw, FileText, Sparkles, AlertCircle as AlertCircleIcon, Upload, CheckCircle2, Zap } from 'lucide-react'
+import { RefreshCw, Sparkles, AlertCircle as AlertCircleIcon, Upload, CheckCircle2, ChevronDown } from 'lucide-react'
 import PaperReview from './PaperReview'
 
 export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
@@ -192,142 +192,99 @@ export default function PlagiarismChecker({ sharedDoc, setSharedDoc }) {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      {/* Input Box */}
-      <section data-scroll-reveal className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
-        <div className="mb-7 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-accent">
-              <ShieldAlert className="size-5" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="mb-1 text-sm font-medium text-accent">Document review</p>
-              <h2 className="text-2xl font-bold text-text-main">Check similarity and AI signals</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-accent-soft">Compare passages with the available reference papers and review writing-pattern signals. Scores are indicative, not proof.</p>
-            </div>
-          </div>
-
-          {/* Model Switcher Dropdown (Claude.ai Style) */}
-          <div className="w-full max-w-sm">
-            <label htmlFor="detector-model" className="mb-2 block text-sm font-medium text-slate-200">AI signal method</label>
-            <select
-              id="detector-model"
-              value={selectedModel}
-              onChange={(event) => setSelectedModel(event.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-text-main"
-            >
+    <div className="ws-page">
+      <header className="ws-page-head">
+        <div>
+          <p className="ws-eyebrow">Document review</p>
+          <h1 className="ws-title">Check similarity and AI signals</h1>
+          <p className="ws-lede">Compare passages with the reference papers we can reach and review writing-pattern signals. Scores are indicative, never proof.</p>
+        </div>
+        <div className="ws-field ws-model-field">
+          <label className="ws-label" htmlFor="detector-model">AI signal method</label>
+          <div className="ws-select-wrap">
+            <select id="detector-model" value={selectedModel} onChange={(event) => setSelectedModel(event.target.value)} className="ws-select">
               {modelsList.map((model) => <option key={model.id} value={model.id}>{model.name} · {model.tag}</option>)}
             </select>
-            <p className="mt-2 text-sm leading-5 text-accent-soft">{activeModelObj.description} {activeModelObj.warning}</p>
+            <ChevronDown size={14} aria-hidden="true" />
           </div>
+          <p className="ws-hint">{activeModelObj.description} {activeModelObj.warning}</p>
         </div>
+      </header>
 
-        {/* Quick Samples Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-8 pt-4 border-t border-slate-800/60">
-          <span className="flex items-center gap-1.5 text-sm font-medium text-accent-soft">
-            <Zap className="size-4" aria-hidden="true" />
-            Try a sample
-          </span>
-          <div className="flex flex-wrap gap-2">
-            {sampleTexts.map((st, idx) => (
-              <button
-                key={idx}
-                onClick={() => loadSampleText(st)}
-                disabled={loading || uploading}
-                className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
-              >
-                {st.name.split(':')[0]}
+      <section className="ws-panel">
+        <div className="ws-panel__head">
+          <div>
+            <h2 className="ws-panel__title">Paper to check</h2>
+            <p className="ws-hint">Upload a file, or paste the text you want reviewed.</p>
+          </div>
+          <div className="ws-samples">
+            <span className="ws-hint">Try a sample</span>
+            {sampleTexts.map((sample, idx) => (
+              <button key={idx} type="button" onClick={() => loadSampleText(sample)} disabled={loading || uploading} className="ws-chip ws-chip--btn">
+                {sample.name.split(':')[0]}
               </button>
             ))}
           </div>
         </div>
 
-        <form onSubmit={handleCheck} className="space-y-6">
-          {/* File Upload Dropzone */}
-          <div className="group relative cursor-pointer rounded-xl border border-dashed border-slate-600 bg-slate-950 px-5 py-7 text-center hover:border-accent focus-within:border-accent">
-            <input
-              type="file"
-              aria-label="Choose a paper to check"
-              accept=".pdf,.docx,.txt"
-              onChange={handleFileChange}
-              className="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
-            />
-            <div className="pointer-events-none flex flex-col items-center gap-3">
-              <div className="flex size-11 items-center justify-center rounded-xl bg-slate-800 text-accent">
-                <Upload className="size-5" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-base font-semibold text-text-main">
-                  {uploading ? 'Extracting document text & indexing...' : sharedDoc ? `Active Document: ${sharedDoc.filename || sharedDoc.title}` : file ? `Loaded File: ${file.name}` : 'Upload Document (PDF, DOCX, TXT) or use active shared document'}
-                </p>
-                <p className="mt-1 text-sm text-accent-soft">PDF, DOCX or TXT · up to 15 MB</p>
-              </div>
-            </div>
-          </div>
-
-          {uploadedInfo && (
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4 text-sm">
-              <div className="flex items-center gap-2.5 font-medium text-emerald-300">
-                <CheckCircle2 className="size-4 shrink-0" />
-                <span>Document active ({uploadedInfo.chunk_count || 14} chunks indexed, topic: "{uploadedInfo.title}")</span>
-              </div>
-            </div>
-          )}
-
-          <div>
-            <label className="mb-2 block text-sm font-medium text-slate-200">
-              Search Queries (Comma-separated for fetching reference corpus)
+        <div className="ws-panel__body">
+          <form onSubmit={handleCheck} className="ws-form">
+            <label className="ws-drop">
+              <input type="file" aria-label="Choose a paper to check" accept=".pdf,.docx,.txt" onChange={handleFileChange} />
+              <span className="ws-drop__icon"><Upload size={16} aria-hidden="true" /></span>
+              <span className="ws-drop__title">
+                {uploading ? 'Extracting text and indexing…' : sharedDoc ? 'Active document: ' + (sharedDoc.filename || sharedDoc.title) : file ? 'Loaded file: ' + file.name : 'Upload a document, or use the active paper'}
+              </span>
+              <span className="ws-drop__meta">PDF · DOCX · TXT — up to 15 MB</span>
             </label>
-            <input
-              type="text"
-              value={queriesStr}
-              onChange={(e) => setQueriesStr(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-sm text-text-main placeholder:text-slate-500"
-              placeholder="e.g. transformer models, quantum computing"
-            />
-          </div>
 
-          <div>
-            <label className="mb-2 block text-sm font-medium text-slate-200">
-              Document Text / Content to Check for Plagiarism
-            </label>
-            <textarea
-              rows={7}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 p-4 text-sm leading-6 text-text-main placeholder:text-slate-500"
-              placeholder="Paste your paper abstract, introduction, or text passages here (or upload above)..."
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading || uploading || (!text.trim() && !docId)}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3.5 text-sm font-semibold text-slate-950 hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {loading ? (
-              <>
-                <RefreshCw className="size-5 animate-spin" />
-                <span>Running analysis with {activeModelObj.name} (first run downloads model, may take a few minutes)...</span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="size-5" />
-                <span>Run Comprehensive Similarity & Plagiarism Report</span>
-              </>
+            {uploadedInfo && (
+              <div className="ws-note ws-note--ok">
+                <CheckCircle2 size={15} aria-hidden="true" />
+                <span>{uploadedInfo.chunk_count || 14} chunks indexed · topic “{uploadedInfo.title}”</span>
+              </div>
             )}
-          </button>
-        </form>
 
-        {error && (
-          <div className="mt-6 p-4 rounded-xl bg-red-950/40 border border-red-500/30 text-red-300 flex items-center gap-3">
-            <AlertCircleIcon className="size-5 text-red-400 shrink-0" />
-            <p className="text-sm">{error}</p>
-          </div>
-        )}
+            <div className="ws-field">
+              <label className="ws-label" htmlFor="query-terms">Search terms<span className="ws-hint">Comma separated</span></label>
+              <input
+                id="query-terms"
+                type="text"
+                value={queriesStr}
+                onChange={(event) => setQueriesStr(event.target.value)}
+                className="ws-input"
+                placeholder="transformer models, quantum computing"
+              />
+            </div>
+
+            <div className="ws-field">
+              <label className="ws-label" htmlFor="paper-text">Document text<span className="ws-hint">{text.trim() ? text.trim().split(/\s+/).length.toLocaleString() + ' words' : 'Empty'}</span></label>
+              <textarea
+                id="paper-text"
+                rows={7}
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                className="ws-textarea"
+                placeholder="Paste an abstract, an introduction, or the passages you want reviewed…"
+              />
+            </div>
+
+            <button type="submit" className="ws-btn ws-btn--primary ws-btn--block" disabled={loading || uploading || (!text.trim() && !docId)}>
+              {loading ? (
+                <><RefreshCw size={14} className="ws-spin" aria-hidden="true" /><span>Running {activeModelObj.name} — the first run downloads the model.</span></>
+              ) : (
+                <><Sparkles size={14} aria-hidden="true" /><span>Run similarity and plagiarism report</span></>
+              )}
+            </button>
+
+            {error && <div className="ws-error" role="alert"><AlertCircleIcon size={15} aria-hidden="true" /><p>{error}</p></div>}
+          </form>
+        </div>
       </section>
 
-      <div data-scroll-reveal><PaperReview report={report} paperText={text} fileName={uploadedInfo?.filename || file?.name || sharedDoc?.filename} isScanning={loading} /></div>
+      <div className="ws-section">
+        <PaperReview report={report} paperText={text} fileName={uploadedInfo?.filename || file?.name || sharedDoc?.filename} isScanning={loading} />
+      </div>
     </div>
   )
 }

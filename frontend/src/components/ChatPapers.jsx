@@ -51,8 +51,10 @@ export default function ChatPapers({ sharedDoc }) {
     if (id === activeConversationId) { setActiveConversationId(next[0]?.id || null); setMessages(next[0]?.messages || [welcomeMessage]) }
   }
 
+  // Scroll only the transcript, never the page, so the workspace keeps its reading position.
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const list = messagesEndRef.current?.closest('.ws-chat__list')
+    if (list) list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' })
   }
 
   useEffect(() => {
@@ -153,131 +155,124 @@ export default function ChatPapers({ sharedDoc }) {
   }
 
   return (
-    <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2.1fr)_minmax(245px,.9fr)]">
-      <section data-scroll-reveal className="flex min-h-[70dvh] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 lg:min-h-[680px]">
-        {/* Chat Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 bg-slate-950 p-4">
-          <div className="flex items-center gap-3.5">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-slate-800 text-accent">
-              <Bot className="size-5" aria-hidden="true" />
-            </div>
+    <div className="ws-page">
+      <header className="ws-page-head">
+        <div>
+          <p className="ws-eyebrow">Grounded answers</p>
+          <h1 className="ws-title">Document chat</h1>
+          <p className="ws-lede">Ask about the active paper and its related work. Every answer comes back with the passages it used.</p>
+        </div>
+      </header>
+
+      <div className="ws-chat">
+        <section className="ws-chat__main" aria-label="Chat with your paper">
+          <div className="ws-chat__head">
             <div className="min-w-0">
-              <h2 className="text-base font-semibold text-text-main">Chat with your paper</h2>
-              <p className="max-w-[420px] truncate text-sm text-accent-soft">
-                {activeConversation?.docName || (sharedDoc ? `Grounded in "${sharedDoc.filename || sharedDoc.title}"` : 'Grounded in retrieved document context with citations')}
-              </p>
+              <b>Chat with your paper</b>
+              <span>{activeConversation?.docName || (sharedDoc ? 'Grounded in ' + (sharedDoc.filename || sharedDoc.title) : 'Grounded in retrieved document context with citations')}</span>
             </div>
-          </div>
-
-          {/* Toggle scope */}
-          <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm">
-            <Layers className="size-4 text-accent" aria-hidden="true" />
-            <span className="text-accent-soft">Related papers</span>
-            <button
-              onClick={() => setIncludeRelated(!includeRelated)}
-              aria-pressed={includeRelated}
-              className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
-                includeRelated ? 'bg-accent text-slate-950' : 'border border-slate-700 text-slate-300'
-              }`}
-            >
-              {includeRelated ? 'ON' : 'OFF'}
-            </button>
-          </div>
-        </div>
-
-        {/* Message List */}
-        <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6">
-          {messages.map((msg, idx) => (
-            <div
-              key={idx}
-              className={`flex max-w-3xl gap-3 ${msg.role === 'user' ? 'ml-auto flex-row-reverse' : ''}`}
-            >
-              <div className={`flex size-8 shrink-0 items-center justify-center rounded-lg border ${
-                msg.role === 'user' ? 'border-accent bg-accent text-slate-950' : 'border-slate-800 bg-slate-950 text-accent'
-              }`}>
-                {msg.role === 'user' ? <User className="size-4" aria-hidden="true" /> : <Bot className="size-4" aria-hidden="true" />}
-              </div>
-
-              <div className={`max-w-full space-y-2 break-words overflow-x-auto rounded-xl p-4 text-sm leading-6 ${
-                msg.role === 'user' ? 'bg-slate-800 text-text-main' : 'border border-slate-800 bg-slate-950 text-text-main'
-              }`}>
-                <div className="whitespace-pre-wrap break-words max-w-none">{msg.content || (loading && idx === messages.length - 1 ? 'Thinking...' : '')}</div>
-
-                {/* Sources badges under assistant messages */}
-                {msg.role === 'assistant' && msg.sources && msg.sources.length > 0 && (
-                  <div className="pt-3 border-t border-slate-800 flex flex-wrap gap-1.5 mt-2">
-                    <span className="mr-1 self-center text-xs font-medium text-accent-soft">Sources</span>
-                    {msg.sources.map((src, sIdx) => (
-                      <span key={sIdx} className="max-w-full truncate rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs text-accent-soft">
-                      {src.title === activeDocId ? (activeConversation?.docName || sharedDoc?.filename || sharedDoc?.title) : src.title}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Input Form */}
-        <form onSubmit={handleSend} className="flex items-center gap-3 border-t border-slate-800 bg-slate-950 p-4">
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            disabled={loading}
-            placeholder="Ask a question about your documents..."
-            className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-text-main placeholder:text-slate-500 disabled:opacity-50"
-          />
-          <button
-            type="submit"
-            disabled={loading || !input.trim()}
-            aria-label="Send message"
-            className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent text-slate-950 hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Send className="size-4" aria-hidden="true" />
-          </button>
-        </form>
-      </section>
-
-      {/* Sidebar Info (1 column) */}
-      <aside data-scroll-reveal className="h-fit space-y-5 rounded-2xl border border-slate-800 bg-slate-900 p-5">
-        <section data-scroll-reveal aria-label="Saved conversations">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-text-main"><MessageSquarePlus className="size-4 text-accent" />Saved conversations</h3>
-            <button type="button" onClick={startConversation} aria-label="Start a new conversation" className="rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-slate-800"><MessageSquarePlus className="size-4" /></button>
-          </div>
-          <p className="mb-3 flex items-center gap-1.5 text-[11px] leading-5 text-accent-soft"><ShieldCheck className="size-3.5 shrink-0 text-emerald-300" />Saved only in this browser</p>
-          <div className="max-h-64 space-y-1 overflow-y-auto">
-            {conversations.length === 0 && <p className="rounded-lg border border-dashed border-slate-700 p-3 text-xs text-accent-soft">Your questions and answers will appear here.</p>}
-            {conversations.map((conversation) => <div key={conversation.id} className={`group flex items-start gap-1 rounded-lg border p-2 ${activeConversationId === conversation.id ? 'border-accent/40 bg-accent/10' : 'border-transparent hover:border-slate-700 hover:bg-slate-800/60'}`}>
-              <button type="button" onClick={() => openConversation(conversation)} className="min-w-0 flex-1 text-left">
-                <span className="block truncate text-xs font-medium text-slate-100">{conversation.title}</span>
-                <span className="mt-1 block truncate text-[10px] text-slate-400">{conversation.docName}</span>
-                <span className="mt-1 block text-[10px] text-slate-500">{new Date(conversation.updatedAt).toLocaleDateString()}</span>
+            <div className="ws-inline ws-toggle">
+              <Layers size={13} aria-hidden="true" />
+              <span className="ws-hint">Related papers</span>
+              <button
+                type="button"
+                onClick={() => setIncludeRelated(!includeRelated)}
+                aria-pressed={includeRelated}
+                className={includeRelated ? 'ws-chip ws-chip--accent' : 'ws-chip'}
+              >
+                {includeRelated ? 'On' : 'Off'}
               </button>
-              <button type="button" onClick={() => deleteConversation(conversation.id)} aria-label={`Delete conversation: ${conversation.title}`} className="rounded p-1.5 text-slate-500 hover:bg-red-950/60 hover:text-red-300 sm:opacity-70 sm:group-hover:opacity-100"><Trash2 className="size-3.5" /></button>
-            </div>)}
+            </div>
           </div>
-        </section>
-        <h3 className="flex items-center gap-2 border-b border-slate-800 pb-3 text-base font-semibold text-text-main">
-          <BookOpen className="size-4 text-accent" aria-hidden="true" />
-          <span>How answers are sourced</span>
-        </h3>
 
-        <div className="space-y-4 text-sm leading-6 text-accent-soft">
-          <p>
-            <strong className="text-text-main">Strict Grounding:</strong> Answers are derived solely from retrieved document chunks.
-          </p>
-          <p>
-            <strong className="text-text-main">Citations:</strong> Responses include inline citations and source tags referencing ChromaDB chunks.
-          </p>
-          <p>
-            <strong className="text-text-main">Optimized:</strong> Context is kept to top 3–5 chunks for fast local inference.
-          </p>
-        </div>
-      </aside>
+          <div className="ws-chat__list" data-empty={messages.length === 1 && !loading}>
+            {messages.map((msg, idx) => (
+              <div key={idx} className={msg.role === 'user' ? 'ws-msg ws-msg--user' : 'ws-msg'}>
+                <span className="ws-msg__avatar">
+                  {msg.role === 'user' ? <User size={13} aria-hidden="true" /> : <Bot size={13} aria-hidden="true" />}
+                </span>
+                <div className="ws-msg__bubble">
+                  <div className="ws-msg__text">{msg.content || (loading && idx === messages.length - 1 ? 'Thinking…' : '')}</div>
+                  {msg.role === 'assistant' && msg.sources?.length > 0 && (
+                    <div className="ws-msg__sources">
+                      <span className="ws-hint">Sources</span>
+                      {msg.sources.map((source, sourceIdx) => (
+                        <span key={sourceIdx} className="ws-chip">
+                          {source.title === activeDocId ? (activeConversation?.docName || sharedDoc?.filename || sharedDoc?.title) : source.title}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+            {messages.length === 1 && !loading && (
+              <div className="ws-suggestions">
+                <span className="ws-hint">Try asking</span>
+                <div className="ws-samples">
+                  {['What is the main contribution?', 'Summarise the method in three sentences.', 'Which claims are unsupported?'].map((question) => (
+                    <button key={question} type="button" className="ws-chip ws-chip--btn" onClick={() => setInput(question)}>{question}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+
+          <form onSubmit={handleSend} className="ws-composer">
+            <label className="sr-only" htmlFor="chat-input">Ask a question about your documents</label>
+            <input
+              id="chat-input"
+              type="text"
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              disabled={loading}
+              placeholder="Ask a question about your documents…"
+              className="ws-input"
+            />
+            <button type="submit" className="ws-btn ws-btn--primary" disabled={loading || !input.trim()} aria-label="Send message">
+              <Send size={15} aria-hidden="true" />
+            </button>
+          </form>
+        </section>
+
+        <aside className="ws-aside-panel" aria-label="Conversations and sources">
+          <section aria-label="Saved conversations">
+            <div className="ws-split">
+              <h2 className="ws-aside-title">Saved conversations</h2>
+              <button type="button" onClick={startConversation} aria-label="Start a new conversation" className="ws-btn ws-btn--quiet">
+                <MessageSquarePlus size={14} aria-hidden="true" />New
+              </button>
+            </div>
+            <p className="ws-hint ws-inline ws-hint--top"><ShieldCheck size={12} aria-hidden="true" />Saved only in this browser</p>
+            <div className="ws-conv-list">
+              {conversations.length === 0 && (
+                <p className="ws-conv-empty">Your questions and answers will appear here.</p>
+              )}
+              {conversations.map((conversation) => (
+                <div key={conversation.id} className="ws-conv" data-active={activeConversationId === conversation.id}>
+                  <button type="button" onClick={() => openConversation(conversation)} className="ws-conv__main">
+                    <span className="ws-conv__title">{conversation.title}</span>
+                    <span className="ws-conv__meta">{conversation.docName} · {new Date(conversation.updatedAt).toLocaleDateString()}</span>
+                  </button>
+                  <button type="button" onClick={() => deleteConversation(conversation.id)} aria-label={'Delete conversation: ' + conversation.title} className="ws-conv__delete">
+                    <Trash2 size={12} aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section>
+            <h2 className="ws-aside-title ws-aside-title--rule"><BookOpen size={13} aria-hidden="true" />How answers are sourced</h2>
+            <div className="ws-prose">
+              <p><b>Strict grounding.</b> Answers come only from retrieved document chunks.</p>
+              <p><b>Citations.</b> Responses cite their sources from ChromaDB.</p>
+              <p><b>Lean context.</b> The top three to five chunks keep local inference fast.</p>
+            </div>
+          </section>
+        </aside>
+      </div>
     </div>
   )
 }

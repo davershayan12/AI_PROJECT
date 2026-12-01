@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, ViewTransition, startTransition } from 'react'
 import { Activity, Database, BookOpen, ShieldAlert, MessageSquare, Settings, FileText, Trash2, House, Search, ArrowUpRight, LayoutDashboard, Sparkles } from 'lucide-react'
 import RelatedPapers from './components/RelatedPapers'
 import PlagiarismChecker from './components/PlagiarismChecker'
@@ -21,6 +21,18 @@ const tabs = [
 export default function App() {
   const [activeTab, setActiveTab] = useState('home')
   const [sharedDoc, setSharedDoc] = useState(null)
+
+  // Every screen change runs inside a View Transition so panels cross-fade instead of popping.
+  const go = (tab) => {
+    if (tab === activeTab) return
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    startTransition(() => setActiveTab(tab))
+  }
+
+  // Each view opens at the top; without this the previous reading position leaks across tabs.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [activeTab])
 
   useEffect(() => {
     const root = document.documentElement
@@ -51,37 +63,85 @@ export default function App() {
     return () => { observer.disconnect(); mutations.disconnect(); root.classList.remove('rr-scroll-motion-ready') }
   }, [activeTab])
 
+  const currentTab = tabs.find((tab) => tab.id === activeTab)
+
   return (
-    <div className={`${activeTab === 'home' ? 'min-h-dvh bg-base text-text-main flex flex-col' : 'workspace-shell min-h-dvh flex flex-col text-white'} selection:bg-accent selection:text-slate-950`}>
-      {activeTab === 'home' ? <LandingPage onLaunch={setActiveTab} /> : (
-        <div className="workspace-app">
-          <aside className="workspace-sidebar">
-            <button type="button" className="workspace-brand" onClick={() => setActiveTab('home')}><span><Activity size={17} /></span><b>ResearchRadar</b></button>
-            <p className="workspace-nav-label">WORKSPACE</p>
-            <nav aria-label="Research tools" className="workspace-nav">
+    <div className={activeTab === 'home' ? 'flex min-h-dvh flex-col bg-base text-text-main selection:bg-accent selection:text-slate-950' : 'ws-root'}>
+      {activeTab === 'home' ? <LandingPage onLaunch={go} /> : (
+        <div className="ws-shell">
+          <aside className="ws-sidebar">
+            <button type="button" className="ws-brand" onClick={() => go('home')}>
+              <span className="ws-brand__mark"><Activity size={15} aria-hidden="true" /></span>
+              <span>ResearchRadar</span>
+            </button>
+
+            <nav aria-label="Research tools" className="ws-nav">
+              <p className="ws-nav__label">Workspace</p>
               {tabs.filter(({ id }) => id !== 'home').map(({ id, label, icon: Icon }) => (
-                <button key={id} type="button" onClick={() => setActiveTab(id)} aria-current={activeTab === id ? 'page' : undefined}>
+                <button key={id} type="button" className="ws-nav__item" onClick={() => go(id)} aria-current={activeTab === id ? 'page' : undefined}>
                   <Icon size={15} aria-hidden="true" />{label}
                 </button>
               ))}
             </nav>
-            <div className="workspace-documents"><p className="workspace-nav-label">YOUR DOCUMENTS</p>
-              {sharedDoc ? <div className="workspace-document"><FileText size={14} /><span title={sharedDoc.filename || sharedDoc.title}>{sharedDoc.filename || sharedDoc.title}</span><button type="button" onClick={() => setSharedDoc(null)} aria-label="Clear active paper"><Trash2 size={13} /></button></div> : <button type="button" className="workspace-add-paper" onClick={() => setActiveTab('related')}><FileText size={14} />Add a paper</button>}
+
+            <div className="ws-docs">
+              <p className="ws-nav__label">Your documents</p>
+              {sharedDoc ? (
+                <div className="ws-doc">
+                  <FileText size={13} aria-hidden="true" />
+                  <span title={sharedDoc.filename || sharedDoc.title}>{sharedDoc.filename || sharedDoc.title}</span>
+                  <button type="button" onClick={() => setSharedDoc(null)} aria-label="Clear active paper"><Trash2 size={12} /></button>
+                </div>
+              ) : (
+                <button type="button" className="ws-doc-add" onClick={() => go('related')}><FileText size={13} aria-hidden="true" />Add a paper</button>
+              )}
             </div>
-            <button type="button" className="workspace-local" onClick={() => setActiveTab('settings')}><span />Local workspace <ArrowUpRight size={12} /></button>
+
+            <button type="button" className="ws-sidebar__foot" onClick={() => go('settings')}>
+              <span className="ws-dot" aria-hidden="true" />Local workspace<ArrowUpRight size={12} aria-hidden="true" />
+            </button>
           </aside>
-          <div className="workspace-main">
-            <header className="workspace-topbar">{activeTab === 'overview' ? <label className="workspace-search"><Search size={14} /><input aria-label="Search your research" placeholder="Search your research" /></label> : <div><span>RESEARCHRADAR / WORKSPACE</span><b>{tabs.find((tab) => tab.id === activeTab)?.label}</b></div>}<button type="button" onClick={() => setActiveTab('settings')}>{activeTab === 'overview' ? 'EXAMPLE WORKSPACE' : <><Search size={14} /> Local system <span className="workspace-live-dot" /></>}</button></header>
-            {sharedDoc && <div className="workspace-active-paper"><FileText size={14} /><span>Active paper: <b>{sharedDoc.filename || sharedDoc.title}</b></span><small>{sharedDoc.chunk_count} text chunks indexed</small></div>}
-            <main className="workspace-content" key={activeTab}>
-              {activeTab === 'overview' && <WorkspaceOverview onLaunch={setActiveTab} sharedDoc={sharedDoc} />}
-              {activeTab === 'related' && <RelatedPapers sharedDoc={sharedDoc} setSharedDoc={setSharedDoc} />}
-              {activeTab === 'plagiarism' && <PlagiarismChecker sharedDoc={sharedDoc} setSharedDoc={setSharedDoc} />}
-              {activeTab === 'improve' && <Improve sharedDoc={sharedDoc} onLaunch={setActiveTab} />}
-              {activeTab === 'chat' && <ChatPapers sharedDoc={sharedDoc} />}
-              {activeTab === 'settings' && <SettingsView />}
+
+          <div className="ws-main">
+            <header className="ws-topbar">
+              <div className="ws-crumb"><span>{currentTab?.id === 'overview' ? 'ResearchRadar' : 'Workspace'}</span><b>{currentTab?.label}</b></div>
+              <div className="flex items-center gap-2">
+                {activeTab === 'overview' && (
+                  <label className="ws-search"><Search size={13} aria-hidden="true" /><input aria-label="Search your research" placeholder="Search your research" /></label>
+                )}
+                {activeTab !== 'settings' && (
+                  <button type="button" className="ws-btn ws-btn--ghost" onClick={() => go('settings')}>
+                    <span className="ws-dot" aria-hidden="true" />System status
+                  </button>
+                )}
+              </div>
+            </header>
+
+            {sharedDoc && (
+              <div className="ws-paperbar">
+                <FileText size={13} aria-hidden="true" />
+                <span>Active paper <b>{sharedDoc.filename || sharedDoc.title}</b></span>
+                <small>{sharedDoc.chunk_count} chunks indexed</small>
+              </div>
+            )}
+
+            <main className="ws-content">
+              <ViewTransition key={activeTab} enter="ws-vt-in" exit="ws-vt-out" default="none">
+                <div className="ws-page">
+                  {activeTab === 'overview' && <WorkspaceOverview onLaunch={go} sharedDoc={sharedDoc} />}
+                  {activeTab === 'related' && <RelatedPapers sharedDoc={sharedDoc} setSharedDoc={setSharedDoc} />}
+                  {activeTab === 'plagiarism' && <PlagiarismChecker sharedDoc={sharedDoc} setSharedDoc={setSharedDoc} />}
+                  {activeTab === 'improve' && <Improve sharedDoc={sharedDoc} onLaunch={go} />}
+                  {activeTab === 'chat' && <ChatPapers sharedDoc={sharedDoc} />}
+                  {activeTab === 'settings' && <SettingsView />}
+                </div>
+              </ViewTransition>
             </main>
-            <footer className="workspace-footer"><span>ResearchRadar · Local-first research workspace</span><span><Database size={13} /> ChromaDB · arXiv · OpenAlex</span></footer>
+
+            <footer className="ws-footer">
+              <span>ResearchRadar · Local-first research workspace</span>
+              <span><Database size={12} aria-hidden="true" />ChromaDB · arXiv · OpenAlex</span>
+            </footer>
           </div>
         </div>
       )}
