@@ -1,0 +1,114 @@
+/* Gooey preloader: metaball merge -> badge -> gooey expand reveal */
+
+.gp-root {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  overflow: hidden;
+  color: #f5f7f6;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.gp-bg {
+  position: absolute;
+  inset: 0;
+  background: #070c12;
+}
+
+.gp-svg,
+.gp-hole-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.gp-blobs {
+  transition: opacity 260ms linear;
+}
+
+.gp-blob {
+  fill: #f5f7f6;
+}
+
+/* dark sheet with a gooey hole that grows during the reveal */
+.gp-hole-rect {
+  fill: #070c12;
+}
+
+.gp-counter {
+  position: absolute;
+  bottom: 6.5vh;
+  left: 50%;
+  display: flex;
+  transform: translateX(-50%);
+  font-size: clamp(44px, 7vw, 68px);
+  font-weight: 500;
+  letter-spacing: -.03em;
+  line-height: 1;
+  transition: opacity 240ms linear;
+}
+
+.gp-digit {
+  height: 1em;
+  overflow: hidden;
+}
+
+.gp-digit-strip {
+  display: block;
+  transition: transform 320ms cubic-bezier(.25, .7, .25, 1);
+}
+
+.gp-digit-strip > i {
+  display: block;
+  height: 1em;
+  font-style: normal;
+  text-align: center;
+}
+
+.gp-hundred {
+  opacity: 0;
+  transition: opacity 200ms linear;
+}
+
+/* badge mark: dark logo revealed inside the merged circle */
+.gp-mark {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  color: #0b0f1a;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: 0;
+  opacity: 0;
+  transition: opacity 220ms linear;
+  pointer-events: none;
+}
+
+/* reveal phase: cream blobs + counter + mark fade as the hole opens;
+   the opaque background must go instantly so the hole shows the app */
+.gp-root[data-phase='reveal'] .gp-bg {
+  display: none;
+}
+
+.gp-root[data-phase='reveal'] .gp-blobs,
+.gp-root[data-phase='reveal'] .gp-counter,
+.gp-root[data-phase='reveal'] .gp-mark {
+  opacity: 0;
+}
+
+/* reduced-motion exit: simple fade of the whole overlay */
+.gp-root[data-phase='fade'] {
+  opacity: 0;
+  transition: opacity 450ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-digit-strip { transition: none; }
+}

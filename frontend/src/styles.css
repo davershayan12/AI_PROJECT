@@ -44,6 +44,31 @@ html.lenis body { height: auto; }
 }
 .paper-hero-intro .rr-hero::before { opacity: .34; }
 .paper-hero-intro .rr-hero-content { padding-top: clamp(150px, 21vh, 205px); }
+/* Drop shadows so text stays readable over the bright paper sheets */
+.paper-hero-intro .rr-hero-content h1,
+.paper-hero-intro .rr-hero-content p,
+.paper-hero-intro .rr-hero-kicker,
+.paper-hero-intro .rr-hero-content > small {
+  text-shadow:
+    0 1px 2px rgba(3, 6, 10, .65),
+    0 4px 14px rgba(3, 6, 10, .5),
+    0 14px 44px rgba(3, 6, 10, .4);
+}
+.paper-hero-intro .rr-nav a,
+.paper-hero-intro .rr-logo {
+  text-shadow: 0 1px 3px rgba(3, 6, 10, .6), 0 4px 16px rgba(3, 6, 10, .45);
+}
+.paper-hero-intro .rr-nav > button,
+.paper-hero-intro .rr-hero-content > button {
+  box-shadow: 0 6px 18px rgba(3, 6, 10, .45), 0 16px 44px rgba(3, 6, 10, .35);
+}
+.paper-overlay-caption h2,
+.paper-overlay-caption p,
+.paper-overlay-step {
+  text-shadow:
+    0 1px 2px rgba(3, 6, 10, .6),
+    0 6px 22px rgba(3, 6, 10, .45);
+}
 .paper-scroll-loading {
   display: grid;
   place-items: center;

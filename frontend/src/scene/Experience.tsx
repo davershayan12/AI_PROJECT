@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Preload } from '@react-three/drei'
 import * as THREE from 'three'
+import Background from './Background'
 import Papers from './Papers'
 import ScannerBeam from './ScannerBeam'
 import FinalDocument from './FinalDocument'
@@ -52,6 +53,7 @@ function ScrollProgress() {
 function TextureScene({ textures }: { textures: PaperTextureSet }) {
   return <>
     <ScrollProgress />
+    <Background />
     <fog attach="fog" args={['#0b0f1a', 10, 24]} />
     <ambientLight intensity={0.8} />
     <directionalLight position={[-5, 8, 8]} intensity={0.35} color="#fff2d6" />

@@ -1,4 +1,5 @@
 import React, { Suspense } from 'react'
+import GooeyPreloader from './GooeyPreloader'
 import {
   Activity, ArrowRight, BookOpen, Check, ChevronDown, FileSearch, FileText,
   Fingerprint, MessageSquareText, ShieldCheck, Sparkles, Upload,
@@ -62,6 +63,7 @@ export default function LandingPage({ onLaunch }) {
   ]
 
   return <div className="rr-landing">
+    <GooeyPreloader />
     <Suspense fallback={<div className="scroll-space"><div className="paper-scroll-fixed paper-scroll-loading"><span>Preparing the paper scene…</span></div></div>}>
       <PaperMergeScene>
         <section className="rr-hero" id="top">
