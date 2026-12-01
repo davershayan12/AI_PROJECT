@@ -1,190 +1,303 @@
 import { useEffect, useRef, useState } from 'react'
+import { gsap } from 'gsap'
+import { Activity } from 'lucide-react'
 import './GooeyPreloader.css'
 
-// Plays once per page load; revisiting the landing tab skips it.
+// The preloader plays once per page load; coming back to Home from another tab skips it.
 let hasPlayed = false
 
-const LOAD_MS = 3200      // blobs drift + merge while the counter rolls up
-const HOLD_MS = 700       // badge pause at 100
-const REVEAL_MS = 950     // gooey expand that uncovers the page
-const MAX_SCENE_WAIT_MS = 2500 // extra patience for the lazy 3D scene
-
-const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
-const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3)
-const clamp01 = (t) => Math.min(1, Math.max(0, t))
-
-// Metaball start offsets (viewport fractions from center), radii and merge delays.
+// Metaballs: angle is the orbit it comes from, distance/radius are fractions of the short side.
 const BLOBS = [
-  { dx: -0.36, dy: -0.30, r: 42, delay: 0.00 },
-  { dx: 0.38, dy: -0.24, r: 32, delay: 0.08 },
-  { dx: -0.28, dy: 0.36, r: 28, delay: 0.16 },
-  { dx: 0.32, dy: 0.38, r: 38, delay: 0.05 },
-  { dx: 0.02, dy: -0.46, r: 24, delay: 0.22 },
-  { dx: -0.50, dy: 0.08, r: 22, delay: 0.12 },
-  { dx: 0.55, dy: 0.14, r: 20, delay: 0.28 },
+  { angle: 0, distance: 0, radius: 0.062 },
+  { angle: -152, distance: 0.104, radius: 0.028 },
+  { angle: -42, distance: 0.113, radius: 0.041 },
+  { angle: 44, distance: 0.099, radius: 0.022 },
+  { angle: 177, distance: 0.076, radius: 0.031 },
+  { angle: 104, distance: 0.13, radius: 0.025 },
 ]
 
-const BADGE_R = 46
+// The counter climbs to 25 / 50 / 75 / 100 in four beats and rests on each one.
+const BEATS = [0, 25, 50, 75, 100]
+const BEAT_SECONDS = [0.5, 0.45, 0.45, 0.5]
+const BEAT_HOLD = 0.12
+const MERGE_START = 0.85
+const MERGE_AT = 2.2
+const REVEAL_HOLD = 0.35
 
-// Gooey SVG filter: blur the blobs, then hard-cut the alpha back so they fuse.
-const GOOEY_FILTER = (
-  <filter id="gp-gooey">
-    <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="blur" />
-    <feColorMatrix in="blur" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -8" />
-  </filter>
-)
+const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 export default function GooeyPreloader() {
-  const [phase, setPhase] = useState('load')
+  const [visible, setVisible] = useState(!hasPlayed)
+  const rootRef = useRef(null)
+  const blobLayerRef = useRef(null)
   const blobRefs = useRef([])
-  const holeRef = useRef(null)
-  const holeBlurRef = useRef(null)
+  const discRef = useRef(null)
   const markRef = useRef(null)
-  const tensStrip = useRef(null)
-  const onesStrip = useRef(null)
-  const hundredRef = useRef(null)
+  const counterRef = useRef(null)
+  const onesRef = useRef(null)
+  const tensRef = useRef(null)
+  const hundredsRef = useRef(null)
+  const hundredsCellRef = useRef(null)
+  const holeRef = useRef(null)
+  const gooeyBlurRef = useRef(null)
+  const gooeyFilterRef = useRef(null)
+  const edgeMaskRef = useRef(null)
 
   useEffect(() => {
     if (hasPlayed) return undefined
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const root = rootRef.current
+    if (!root) return undefined
+
+    const html = document.documentElement
+    const prevBodyOverflow = document.body.style.overflow
+    const prevHtmlOverflow = html.style.overflow
     document.body.style.overflow = 'hidden'
+    html.style.overflow = 'hidden'
 
-    const loadMs = reduced ? 750 : LOAD_MS
-    const startTime = performance.now()
-    let holdUntil = null
-    let sceneWaitStart = null
-    let revealStart = null
-    let raf = 0
-    let lastTens = -1
-    let lastOnes = -1
+    const width = window.innerWidth
+    const height = window.innerHeight
+    const unit = Math.min(width, height)
+    const centerX = width / 2
+    const centerY = height * 0.489
+    const badgeRadius = unit * 0.09
+    const softness = Math.max(7, unit * 0.016)
+    root.style.setProperty('--gp-badge', `${badgeRadius}px`)
+    // Fixed filter regions: a bounding-box region collapses to nothing while the
+    // blobs are still tiny, which makes the SVG filter pathologically slow.
+    const gooeyHalf = unit * 0.46
+    gooeyBlurRef.current?.setAttribute('stdDeviation', String(softness))
+    gooeyFilterRef.current?.setAttribute('x', String(centerX - gooeyHalf))
+    gooeyFilterRef.current?.setAttribute('y', String(centerY - gooeyHalf))
+    gooeyFilterRef.current?.setAttribute('width', String(gooeyHalf * 2))
+    gooeyFilterRef.current?.setAttribute('height', String(gooeyHalf * 2))
+    edgeMaskRef.current?.setAttribute('width', String(width))
+    edgeMaskRef.current?.setAttribute('height', String(height))
 
+    // Park each blob on its orbit so the first frame already shows a scattered cluster.
+    BLOBS.forEach((blob, index) => {
+      const node = blobRefs.current[index]
+      if (!node) return
+      const distance = blob.distance * unit * 2.1
+      const angle = blob.angle * (Math.PI / 180)
+      node.setAttribute('cx', (centerX + Math.cos(angle) * distance).toFixed(1))
+      node.setAttribute('cy', (centerY + Math.sin(angle) * distance).toFixed(1))
+    })
+
+    let alive = true
+    let finished = false
+
+    // Restores scrolling and unmounts the overlay exactly once.
     const finish = () => {
+      if (finished) return
+      finished = true
       hasPlayed = true
-      document.body.style.overflow = ''
-      setPhase('done')
+      document.body.style.overflow = prevBodyOverflow
+      html.style.overflow = prevHtmlOverflow
+      if (alive) setVisible(false)
     }
 
-    const tick = (now) => {
-      const width = window.innerWidth
-      const height = window.innerHeight
-      const centerX = width / 2
-      const centerY = height * 0.44
-      const elapsed = now - startTime
+    // Writes the odometer wheels for a fractional value between 0 and 100,
+    // and slides the whole number across the screen as it climbs.
+    const renderDigits = (value) => {
+      const clamped = Math.min(100, Math.max(0, value))
+      const ones = clamped % 10
+      const tens = (clamped / 10) % 10
+      const hundreds = Math.floor(clamped / 100)
+      if (onesRef.current) onesRef.current.style.transform = `translateY(${-ones}em)`
+      if (tensRef.current) tensRef.current.style.transform = `translateY(${-tens}em)`
+      if (hundredsRef.current) hundredsRef.current.style.transform = `translateY(${-hundreds}em)`
+      if (counterRef.current) {
+        const halfBlock = counterRef.current.getBoundingClientRect().width / 2
+        const drift = width * (-0.38 + 0.76 * (clamped / 100))
+        const limit = width / 2 - halfBlock - 12
+        const safeDrift = Math.max(-limit, Math.min(limit, drift))
+        counterRef.current.style.transform = `translateX(calc(-50% + ${safeDrift.toFixed(1)}px))`
+      }
+    }
 
-      if (!revealStart) {
-        // --- load phase: drift, merge, count up ---
-        const p = clamp01(elapsed / loadMs)
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const context = gsap.context(() => {
+      renderDigits(0)
 
-        blobRefs.current.forEach((circle, index) => {
-          if (!circle) return
-          const blob = BLOBS[index]
-          const merge = reduced ? 1 : easeInOutCubic(clamp01((p - blob.delay) / (1 - blob.delay)))
-          const wobble = reduced ? 0 : 1 - merge
-          const x = centerX + blob.dx * width * (1 - merge)
-            + Math.sin(now * 0.0011 * (1 + index * 0.23) + index * 2.1) * 26 * wobble
-          const y = centerY + blob.dy * height * (1 - merge)
-            + Math.cos(now * 0.0009 * (1 + index * 0.31) + index * 1.7) * 22 * wobble
-          const radius = index === 0 ? BADGE_R : blob.r * (1 - merge)
-          circle.setAttribute('cx', x.toFixed(1))
-          circle.setAttribute('cy', y.toFixed(1))
-          circle.setAttribute('r', Math.max(0.1, radius).toFixed(1))
-        })
-
-        // counter with plateaus at 25 / 50 / 75 like the reference loop
-        const quarter = p * 4
-        const step = Math.min(4, Math.floor(quarter))
-        const value = reduced ? 100 : Math.min(100, step * 25 + Math.round(easeOutCubic(quarter - step) * 25 * 0.99))
-
-        const tens = Math.floor(value / 10) % 10
-        const ones = value % 10
-        if (tens !== lastTens && tensStrip.current) tensStrip.current.style.transform = `translateY(-${tens}em)`
-        if (ones !== lastOnes && onesStrip.current) onesStrip.current.style.transform = `translateY(-${ones}em)`
-        lastTens = tens
-        lastOnes = ones
-        if (hundredRef.current) hundredRef.current.style.opacity = value >= 100 ? '1' : '0'
-        if (markRef.current) markRef.current.style.opacity = p >= 1 ? '1' : '0'
-
-        // hold the badge once merged, and wait for the 3D scene before revealing
-        if (p >= 1) {
-          if (!sceneWaitStart) sceneWaitStart = now
-          const sceneReady = document.querySelector('.paper-canvas canvas')
-          if (!holdUntil && (sceneReady || now - sceneWaitStart > MAX_SCENE_WAIT_MS)) holdUntil = now + HOLD_MS
-          if (holdUntil && now >= holdUntil) {
-            revealStart = now
-            setPhase(reduced ? 'fade' : 'reveal')
-          }
+      // Reduced motion: skip the swirl and show the finished badge, then fade away.
+      if (reducedMotion) {
+        renderDigits(100)
+        if (hundredsCellRef.current) hundredsCellRef.current.style.width = '0.6em'
+        if (blobLayerRef.current) blobLayerRef.current.style.opacity = '0'
+        if (discRef.current) {
+          discRef.current.style.opacity = '1'
+          discRef.current.style.transform = 'scale(1)'
         }
-      } else if (reduced) {
-        // --- reduced motion: fade the overlay straight out ---
-        window.setTimeout(finish, 480)
+        if (markRef.current) markRef.current.style.opacity = '1'
+        gsap.to(root, { opacity: 0, duration: 0.4, delay: 0.45, onComplete: finish })
         return
-      } else {
-        // --- reveal phase: gooey hole grows from the badge to the screen edges ---
-        const q = clamp01((now - revealStart) / REVEAL_MS)
-        const cover = Math.hypot(width / 2, height / 2) * 1.22
-        const radius = BADGE_R + (cover - BADGE_R) * easeInOutCubic(q)
-        if (holeRef.current) holeRef.current.setAttribute('r', radius.toFixed(1))
-        if (holeBlurRef.current) holeBlurRef.current.setAttribute('stdDeviation', Math.min(46, Math.max(9, radius * 0.055)).toFixed(1))
-        if (q >= 1) { finish(); return }
       }
 
-      raf = requestAnimationFrame(tick)
-    }
+      const counter = { value: 0 }
+      const load = gsap.timeline({ defaults: { ease: 'power2.out' } })
 
-    raf = requestAnimationFrame(tick)
+      // 1. blobs bloom in
+      load.to(blobRefs.current, {
+        attr: { r: (index) => BLOBS[index].radius * unit },
+        duration: 0.4,
+        stagger: 0.03,
+        ease: 'power3.out',
+      }, 0)
+
+      // 2. blobs spiral inward and melt into one disc
+      BLOBS.forEach((blob, index) => {
+        const node = blobRefs.current[index]
+        if (!node) return
+        const orbit = { progress: 0 }
+        load.to(orbit, {
+          progress: 1,
+          duration: MERGE_AT - MERGE_START - index * 0.04,
+          delay: index * 0.02,
+          ease: 'power3.in',
+          onUpdate: () => {
+            const remaining = 1 - orbit.progress
+            const distance = blob.distance * unit * 2.1 * remaining
+            const angle = (blob.angle + 96 * orbit.progress) * (Math.PI / 180)
+            node.setAttribute('cx', (centerX + Math.cos(angle) * distance).toFixed(1))
+            node.setAttribute('cy', (centerY + Math.sin(angle) * distance).toFixed(1))
+          },
+        }, MERGE_START)
+      })
+
+      // 3. counter steps 0 -> 25 -> 50 -> 75 -> 100
+      let at = 0.25
+      BEAT_SECONDS.forEach((seconds, index) => {
+        load.to(counter, {
+          value: BEATS[index + 1],
+          duration: seconds,
+          ease: 'power2.inOut',
+          onUpdate: () => renderDigits(counter.value),
+        }, at)
+        at += seconds + (index < BEAT_SECONDS.length - 1 ? BEAT_HOLD : 0)
+      })
+
+      // the hundreds wheel only opens up when the counter reaches 100
+      load.to(hundredsCellRef.current, { width: '0.6em', duration: 0.24, ease: 'power2.out' }, at - 0.09)
+
+      // 4. merged blobs hand over to the badge disc, then the mark fades in
+      load.to(blobLayerRef.current, { opacity: 0, duration: 0.32 }, MERGE_AT)
+      load.to(discRef.current, { scale: 1, opacity: 1, duration: 0.46, ease: 'power2.out' }, MERGE_AT)
+      load.to(markRef.current, { opacity: 1, duration: 0.36, ease: 'power2.out' }, MERGE_AT + 0.38)
+
+      // 5. reveal, played once the page's imagery is ready
+      const reveal = gsap.timeline({ paused: true, onComplete: finish })
+      reveal.to([discRef.current, markRef.current], { opacity: 0, duration: 0.22, ease: 'power1.out' }, 0)
+      reveal.to(counterRef.current, { opacity: 0, duration: 0.3, ease: 'power1.out' }, 0)
+      // the hole starts as a point hidden under the badge, then opens onto the page
+      reveal.fromTo(holeRef.current, { attr: { r: 0 } }, {
+        attr: { r: Math.hypot(width, height) * 0.62 },
+        duration: 0.9,
+        ease: 'power2.inOut',
+      }, 0.06)
+      reveal.to(root, { opacity: 0, duration: 0.2 }, 0.9)
+
+      if (import.meta.env.DEV) window.__gp = { load, reveal }
+
+      load.eventCallback('onComplete', () => {
+        Promise.all([whenContentReady(), new Promise((resolve) => window.setTimeout(resolve, REVEAL_HOLD * 1000))])
+          .then(() => reveal.play())
+      })
+    }, rootRef)
+
+    // Waits for the page's imagery (and the lazy 3D scene) but never longer than 2.5s.
+    const whenContentReady = () => new Promise((resolve) => {
+      const started = performance.now()
+      const check = () => {
+        const settled = document.readyState === 'complete' && !!document.querySelector('.paper-canvas canvas')
+        if (settled || performance.now() - started > 2500) resolve()
+        else window.setTimeout(check, 120)
+      }
+      check()
+    })
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        gsap.globalTimeline.clear()
+        finish()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+
     return () => {
-      cancelAnimationFrame(raf)
-      document.body.style.overflow = ''
+      alive = false
+      window.removeEventListener('keydown', onKeyDown)
+      context.revert()
+      if (!finished) {
+        document.body.style.overflow = prevBodyOverflow
+        html.style.overflow = prevHtmlOverflow
+      }
     }
   }, [])
 
-  if (hasPlayed) return null
+  if (!visible) return null
 
-  return (
-    <div className="gp-root" data-phase={phase} aria-hidden="true">
-      <div className="gp-bg" />
+  return <div className="gp-root" ref={rootRef} role="status" aria-label="Loading ResearchRadar">
+    {/* dark sheet with a soft hole that opens onto the page */}
+    <svg className="gp-cover" aria-hidden="true">
+      <defs>
+        {/* the hole rim feathers out as it grows, so the reveal stays gooey */}
+        <radialGradient id="gp-hole-fade" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#000000" />
+          <stop offset="94%" stopColor="#000000" />
+          <stop offset="100%" stopColor="#ffffff" />
+        </radialGradient>
+        <mask id="gp-hole" ref={edgeMaskRef} maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+          <rect x="0" y="0" width="100%" height="100%" fill="#fff" />
+          <circle ref={holeRef} cx="50%" cy="48.9%" r="0" fill="url(#gp-hole-fade)" />
+        </mask>
+      </defs>
+      <rect className="gp-cover-sheet" x="0" y="0" width="100%" height="100%" mask="url(#gp-hole)" />
+    </svg>
 
-      {/* cream metaballs that merge into the badge */}
-      <svg className="gp-svg" xmlns="http://www.w3.org/2000/svg">
-        <defs>{GOOEY_FILTER}</defs>
-        <g className="gp-blobs" filter="url(#gp-gooey)">
-          {BLOBS.map((_, index) => (
-            <circle key={index} className="gp-blob" ref={(node) => { blobRefs.current[index] = node }} cx="-100" cy="-100" r="0" />
-          ))}
-        </g>
-      </svg>
+    {/* metaballs, blurred and alpha-crushed so they fuse */}
+    <svg className="gp-blobs" aria-hidden="true" ref={blobLayerRef}>
+      <defs>
+        <filter id="gp-gooey" ref={gooeyFilterRef} filterUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+          <feGaussianBlur ref={gooeyBlurRef} in="SourceGraphic" stdDeviation="10" result="blur" />
+          <feColorMatrix in="blur" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" />
+        </filter>
+      </defs>
+      <g filter="url(#gp-gooey)">
+        {BLOBS.map((blob, index) => <circle
+          key={index}
+          ref={(node) => { blobRefs.current[index] = node }}
+          className="gp-blob"
+          cx="50%"
+          cy="48.9%"
+          r="0"
+        />)}
+      </g>
+    </svg>
 
-      {/* dark sheet with a growing gooey hole used during the reveal */}
-      <svg className="gp-hole-svg" xmlns="http://www.w3.org/2000/svg" style={{ visibility: phase === 'reveal' ? 'visible' : 'hidden' }}>
-        <defs>
-          <filter id="gp-gooey-hole">
-            <feGaussianBlur ref={holeBlurRef} in="SourceGraphic" stdDeviation="9" result="blur" />
-            <feColorMatrix in="blur" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -8" />
-          </filter>
-          <mask id="gp-hole-mask" maskUnits="userSpaceOnUse">
-            <rect x="0" y="0" width="100%" height="100%" fill="white" />
-            <g filter="url(#gp-gooey-hole)">
-              <circle ref={holeRef} cx="50%" cy="44%" r="0" fill="black" />
-            </g>
-          </mask>
-        </defs>
-        <rect className="gp-hole-rect" x="0" y="0" width="100%" height="100%" mask="url(#gp-hole-mask)" />
-      </svg>
-
-      {/* big rolling counter, bottom center */}
-      <div className="gp-counter">
-        <span className="gp-hundred" ref={hundredRef}>1</span>
-        <span className="gp-digit"><span className="gp-digit-strip" ref={tensStrip}>
-          {Array.from({ length: 10 }, (_, digit) => <i key={digit}>{digit}</i>)}
-        </span></span>
-        <span className="gp-digit"><span className="gp-digit-strip" ref={onesStrip}>
-          {Array.from({ length: 10 }, (_, digit) => <i key={digit}>{digit}</i>)}
-        </span></span>
-      </div>
-
-      {/* dark logo mark shown inside the merged badge */}
-      <div className="gp-mark" ref={markRef}>R</div>
+    {/* the disc the blobs melt into, with the mark inside */}
+    <div className="gp-badge" aria-hidden="true">
+      <div className="gp-disc" ref={discRef} />
+      <span className="gp-mark" ref={markRef}><Activity /></span>
     </div>
-  )
+
+    {/* odometer counter, four beats */}
+    <div className="gp-counter" ref={counterRef} aria-hidden="true">
+      <span className="gp-digit gp-digit-hundreds" ref={hundredsCellRef}>
+        <span className="gp-strip" ref={hundredsRef}>
+          <i>0</i><i>1</i>
+        </span>
+      </span>
+      <span className="gp-digit">
+        <span className="gp-strip" ref={tensRef}>
+          {DIGITS.map((digit) => <i key={digit}>{digit}</i>)}<i>0</i>
+        </span>
+      </span>
+      <span className="gp-digit">
+        <span className="gp-strip" ref={onesRef}>
+          {DIGITS.map((digit) => <i key={digit}>{digit}</i>)}<i>0</i>
+        </span>
+      </span>
+    </div>
+  </div>
 }
