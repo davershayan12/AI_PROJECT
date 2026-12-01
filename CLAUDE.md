@@ -8,6 +8,7 @@ ResearchRadar is a learning/demo AI project for academic papers. Three features:
 
 The full phased plan is in `RESEARCHRADAR_GUIDE.md`. Teacher/course requirements are in `REQUIREMENTS.md` (if present, read it before planning any phase).
 
+
 ## Hard rules (never break these)
 - **Only free, open-source tools.** No paid services, no paid API keys, no cloud LLMs inside the app.
 - **Runs on a laptop (Lenovo V15 G4):** assume CPU-only, 8-16 GB RAM, no CUDA. Prefer small models and lightweight libraries.
