@@ -1,0 +1,179 @@
+/* ---------- the paper fan ---------- */
+
+.hero-stage {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-cards {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  perspective: 1200px;
+  perspective-origin: 50% 46%;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  /* set by useHeroHandoff: 0 at the top, 1 once the hero has scrolled away */
+  transform: translate3d(0, calc(var(--hero-exit, 0) * -30px), 0) scale(calc(1 + var(--hero-exit, 0) * .07));
+  opacity: calc(1 - var(--hero-exit, 0) * .9);
+}
+
+.hero-card {
+  position: absolute;
+  width: clamp(150px, 19vw, 260px);
+  aspect-ratio: .72;
+  transform: translate(-50%, -50%) rotateY(var(--hero-ry)) rotateZ(var(--hero-rz)) scale(var(--hero-sc));
+  transform-style: preserve-3d;
+}
+
+/* the raw sheets: dull, blank, unread - what the scan has not compiled yet */
+.hero-card[data-state='raw'] .hero-card__paper { filter: grayscale(.55) brightness(.72); }
+.hero-card[data-state='raw'] .hero-card__lines,
+.hero-card[data-state='raw'] .hero-card__stain,
+.hero-card[data-state='raw'] .hero-card__seal { opacity: 0; }
+.hero-card[data-state='raw'] .hero-card__paper::after { opacity: 0; }
+
+/* the scan line: a lit edge with a wash trailing above it */
+.hero-scan {
+  position: absolute;
+  z-index: 1;
+  top: -14%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0, 214, 148, .85) 16%, rgba(214, 255, 238, .95) 50%, rgba(0, 214, 148, .85) 84%, transparent);
+  box-shadow: 0 0 22px 3px rgba(0, 200, 140, .4);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-scan::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  left: 0;
+  height: 180px;
+  background: linear-gradient(to top, rgba(0, 190, 124, .16), rgba(0, 190, 124, 0));
+}
+
+.hero-card__fly {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.hero-card__lines,
+.hero-card__stain,
+.hero-card__seal,
+.hero-card__paper::after { transition: opacity .4s ease .08s; }
+.hero-card__paper { transition: filter .5s ease; }
+
+/* cream stock, ruled by hand, shaded at the edges so the sheet reads as curved */
+.hero-card__paper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background:
+    linear-gradient(96deg, rgba(120, 104, 74, .1), transparent 9%, transparent 88%, rgba(120, 104, 74, .16)),
+    linear-gradient(180deg, #f7f0e0 0%, #efe6d1 44%, #e6dbc3 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .35) inset,
+    0 -18px 40px -30px rgba(72, 60, 40, .55) inset,
+    0 34px 60px -34px rgba(0, 0, 0, .75);
+}
+
+.hero-card__paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+  opacity: .4;
+  mix-blend-mode: multiply;
+}
+
+.hero-card__lines {
+  position: absolute;
+  inset: 18% 12% auto;
+  display: grid;
+  gap: 9px;
+}
+
+.hero-card__lines i {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(84, 70, 48, .3), rgba(84, 70, 48, .12) 60%, transparent);
+  transform: rotate(-.35deg);
+}
+
+.hero-card__lines i:nth-child(3n) { width: 84%; }
+.hero-card__lines i:nth-child(4n) { width: 92%; opacity: .6; }
+.hero-card__lines i:nth-child(5n) { width: 68%; }
+
+.hero-card__stain {
+  position: absolute;
+  right: -12%;
+  bottom: -14%;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(146, 120, 74, .16), transparent 66%);
+}
+
+.hero-card__seal {
+  position: absolute;
+  bottom: 9%;
+  left: 12%;
+  width: 26%;
+  height: 1px;
+  background: rgba(84, 70, 48, .28);
+}
+
+.hero-card__seal::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 58%;
+  height: 1px;
+  background: rgba(84, 70, 48, .18);
+}
+
+/* the front sheets carry the only accent: one emerald hairline */
+.hero-card[data-front='true'] .hero-card__paper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  width: 34%;
+  height: 2px;
+  background: var(--rr-green, #00bc7c);
+  opacity: .9;
+}
+
+/* the copy waits for the scan; GSAP writes the final opacity inline */
+.hero-stage [data-hero='copy-item'] { opacity: 0; }
+
+/* the headline rises out of line masks as the copy lands */
+.hero-stage .hero-line { display: block; overflow: hidden; }
+.hero-stage .hero-line > span { display: block; }
+
+/* the flourish stays on one line, so the break lands after "reach the" */
+.hero-stage .rr-hero-content h1 em { white-space: nowrap; }
+
+/* the green stage hands off to the navy paper scene without a hard line */
+.hero-stage::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: clamp(90px, 16vh, 170px);
+  background: linear-gradient(to bottom, rgba(11, 15, 26, 0), #0b0f1a);
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .hero-card { width: clamp(132px, 38vw, 180px); }
+}
+

@@ -1,0 +1,170 @@
+/* ---------- the opening paper loader ---------- */
+/* A cream sheet (the aged-paper identity of the workflow scene) covering the
+   dark hero. It counts up, then lifts away around its bottom spine. */
+
+.intro-root {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.intro-perspective {
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+  perspective-origin: 50% 100%;
+}
+
+/* the sheet itself: cream stock with grain and shaded edges, matching the
+   hero paper fan so the loader and the hero read as one paper system */
+.intro-sheet {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+  background:
+    linear-gradient(96deg, rgba(120, 104, 74, .12), transparent 8%, transparent 92%, rgba(120, 104, 74, .18)),
+    linear-gradient(180deg, #f7f0e0 0%, #efe6d1 44%, #e6dbc3 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .35) inset,
+    0 -60px 120px -80px rgba(72, 60, 40, .5) inset;
+}
+
+/* paper grain, same recipe as the hero sheets */
+.intro-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+  opacity: .4;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.intro-brand {
+  position: absolute;
+  top: clamp(26px, 5vh, 48px);
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  text-align: center;
+}
+
+.intro-brand b {
+  color: #33291c;
+  font-size: clamp(15px, 1.6vw, 21px);
+  font-weight: 750;
+  letter-spacing: .3em;
+}
+
+.intro-brand small {
+  color: rgba(84, 70, 48, .6);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .22em;
+}
+
+.intro-counter {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: clamp(10px, 1.4vw, 20px);
+  color: #2b2318;
+}
+
+/* the round monogram that warms in first, like the video's drawn mark */
+.intro-mark {
+  display: grid;
+  width: clamp(30px, 3.4vw, 44px);
+  height: clamp(30px, 3.4vw, 44px);
+  align-self: center;
+  place-items: center;
+  border: 1.5px solid rgba(84, 70, 48, .55);
+  border-radius: 50%;
+  color: #33291c;
+  font-size: clamp(14px, 1.5vw, 19px);
+  font-weight: 700;
+}
+
+/* the counter: tabular so digits do not wobble while styles swap */
+.intro-num {
+  min-width: 2.4ch;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(72px, 13vw, 168px);
+  font-weight: 550;
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+
+/* the four type treatments, cycled as the count climbs (the video's morphing
+   glyph styles: hairline mono, serif, heavy sans, then the final serif) */
+.intro-num[data-style='1'] { font-family: 'Courier New', ui-monospace, monospace; font-weight: 700; letter-spacing: -.08em; }
+.intro-num[data-style='2'] { font-family: Georgia, serif; font-weight: 400; letter-spacing: .01em; }
+.intro-num[data-style='3'] { font-family: system-ui, sans-serif; font-weight: 800; letter-spacing: -.05em; }
+.intro-num[data-style='4'] { font-family: Georgia, serif; font-weight: 550; letter-spacing: 0; }
+
+.intro-pct {
+  color: rgba(84, 70, 48, .75);
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 4.6vw, 62px);
+}
+
+.intro-tag {
+  margin-top: clamp(18px, 3vh, 30px);
+  color: rgba(84, 70, 48, .66);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .2em;
+}
+
+/* hairline progress rule across the bottom of the sheet */
+.intro-bar {
+  position: absolute;
+  bottom: clamp(30px, 6vh, 56px);
+  left: clamp(26px, 5vw, 76px);
+  right: clamp(26px, 5vw, 76px);
+  height: 1px;
+  background: rgba(84, 70, 48, .22);
+}
+
+.intro-bar i {
+  display: block;
+  height: 100%;
+  background: #00bc7c;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.intro-skip {
+  position: absolute;
+  right: clamp(26px, 5vw, 76px);
+  bottom: clamp(34px, 6.6vh, 62px);
+  color: rgba(84, 70, 48, .55);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .2em;
+}
+
+/* the sheet's shadow cast on the dark hero underneath while it lifts */
+.intro-shadow {
+  position: absolute;
+  bottom: 0;
+  left: 12%;
+  right: 12%;
+  height: 22vh;
+  background: radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, .55), transparent 70%);
+  filter: blur(14px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .intro-num { font-size: clamp(64px, 24vw, 110px); }
+  .intro-tag { font-size: 9px; letter-spacing: .14em; }
+  .intro-brand small { font-size: 8px; }
+}
