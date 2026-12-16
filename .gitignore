@@ -15,6 +15,8 @@ data/*
 # Frontend
 frontend/node_modules/
 frontend/dist/
+# Cinematic landing assets are synced from D:\ai download\researchradar-assets (see scripts/sync_assets.py)
+frontend/public/assets/
 
 # Secrets and local env
 .env
@@ -26,3 +28,4 @@ Thumbs.db
 
 # Agent scratch
 .superpowers/
+frontend/screenshots/
