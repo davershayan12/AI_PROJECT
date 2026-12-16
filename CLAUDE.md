@@ -7,6 +7,7 @@ ResearchRadar is a learning/demo AI project for academic papers. Three features:
 3. **Q&A**: ask questions about the document and related papers, with citations.
 
 The full phased plan is in `RESEARCHRADAR_GUIDE.md`. Teacher/course requirements are in `REQUIREMENTS.md` (if present, read it before planning any phase).
+cl
 
 
 ## Hard rules (never break these)
