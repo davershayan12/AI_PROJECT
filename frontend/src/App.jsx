@@ -4,7 +4,7 @@ import RelatedPapers from './components/RelatedPapers'
 import PlagiarismChecker from './components/PlagiarismChecker'
 import ChatPapers from './components/ChatPapers'
 import SettingsView from './components/SettingsView'
-import LandingPage from './components/LandingPage'
+import CinematicLanding from './components/CinematicLanding'
 import WorkspaceOverview from './components/WorkspaceOverview'
 import Improve from './components/Improve'
 
@@ -66,9 +66,9 @@ export default function App() {
   const currentTab = tabs.find((tab) => tab.id === activeTab)
 
   return (
-    <div className={activeTab === 'home' ? 'flex min-h-dvh flex-col bg-base text-text-main selection:bg-accent selection:text-slate-950' : 'ws-root'}>
-      {activeTab === 'home' ? <LandingPage onLaunch={go} /> : (
-        <div className="ws-shell">
+    <div className={activeTab === 'home' ? 'flex min-h-dvh flex-col bg-[#1F1D1F] text-[#EEEFF2] selection:bg-[#D3D5DB] selection:text-[#1F1D1F]' : 'ws-root'}>
+      {activeTab === 'home' ? <CinematicLanding /> : (
+        <div className="ws-shell rr-native">
           <aside className="ws-sidebar">
             <button type="button" className="ws-brand" onClick={() => go('home')}>
               <span className="ws-brand__mark"><Activity size={15} aria-hidden="true" /></span>

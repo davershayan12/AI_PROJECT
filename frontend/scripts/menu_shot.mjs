@@ -1,0 +1,11 @@
+﻿import { chromium } from "playwright"
+const b = await chromium.launch({ executablePath: process.env.RR_CHROME })
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } })
+await p.goto("http://localhost:5173/", { waitUntil: "networkidle" })
+await p.waitForTimeout(2600)
+await p.click(".rr-menu-button")
+await p.waitForTimeout(800)
+const m = await p.evaluate(() => { const el = document.querySelector(".rr-menu"); const s = getComputedStyle(el); return { bg: s.backgroundColor, blur: s.backdropFilter, labels: [...el.querySelectorAll("button")].map(x => x.textContent.trim()) } })
+console.log(JSON.stringify(m))
+await p.screenshot({ path: "screenshots/desktop-menu-final.png" })
+await b.close()

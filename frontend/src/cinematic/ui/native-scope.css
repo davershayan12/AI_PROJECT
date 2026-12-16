@@ -1,0 +1,33 @@
+/* Landing palette applied to the rest of the app.
+
+   Scoped to `.rr-native`, which App.jsx puts on the workspace root, so the
+   workspace adopts the landing palette without changing any workspace layout. */
+
+.rr-native {
+  --rr-ink: #eeeff2;
+  --rr-silver: #d3d5db;
+  --rr-cool-grey: #9a9ba7;
+  --rr-warm-grey: #5d585b;
+  --rr-dark: #1f1d1f;
+  --rr-vignette: #0e0d0f;
+}
+
+.rr-native ::selection {
+  background: var(--rr-silver);
+  color: var(--rr-dark);
+}
+
+.rr-native :focus-visible {
+  outline: 1px solid var(--rr-ink);
+  outline-offset: 2px;
+}
+
+.rr-native .ws-brand {
+  color: var(--rr-ink);
+}
+
+.rr-native .ws-brand__mark {
+  background: var(--rr-ink);
+  color: var(--rr-dark);
+  border-color: var(--rr-ink);
+}
