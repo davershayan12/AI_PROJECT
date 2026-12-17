@@ -534,18 +534,25 @@ html body .rr-cine .rr-copy {
   inset: 0;
   z-index: 5;
   display: flex;
-  align-items: center;
-  padding: 0 clamp(1.25rem, 7vw, 7.5rem);
+  /* Sit below the fixed header, not centred in the viewport. Centring works on a tall
+     window but collides with the nav on a short one (a laptop with browser chrome). */
+  align-items: flex-start;
+  padding: clamp(15rem, 30vh, 19rem) clamp(1.25rem, 7vw, 7.5rem) 0;
   pointer-events: none;
   will-change: opacity, transform;
+  overflow: hidden;
 }
 
 html body .rr-cine .rr-copy__block {
   position: relative;
   max-width: 34rem;
+  /* No max-height/overflow here: the scrim is an oversized pseudo-element, and clipping
+     the block would slice a visible rectangle out of it. The type is height-aware, so the
+     content fits; the copy panel above already bounds it to the space below the header. */
+  padding-right: 1rem;
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: clamp(0.5rem, 1.3vh, 1.1rem);
   /* Belt and braces: a soft shadow keeps every line readable over bright moving paper. */
   text-shadow: 0 1px 12px rgba(14, 13, 15, 0.85), 0 0 2px rgba(14, 13, 15, 0.6);
 }
@@ -560,7 +567,7 @@ html body .rr-cine .rr-copy__block::before {
   width: 58rem;
   height: 40rem;
   z-index: -1;
-  background: radial-gradient(closest-side, rgba(14, 13, 15, 0.9) 0%, rgba(14, 13, 15, 0.72) 38%, rgba(14, 13, 15, 0.3) 70%, rgba(14, 13, 15, 0) 100%);
+  background: radial-gradient(closest-side, rgba(14, 13, 15, 0.95) 0%, rgba(14, 13, 15, 0.85) 40%, rgba(14, 13, 15, 0.45) 70%, rgba(14, 13, 15, 0) 100%);
   pointer-events: none;
 }
 
@@ -575,7 +582,9 @@ html body .rr-cine .rr-copy__eyebrow {
 
 html body .rr-cine .rr-copy__headline {
   margin: 0;
-  font-size: clamp(2.25rem, 5.4vw, 4.5rem);
+  /* Height-aware as well as width-aware: a short laptop window leaves less room below
+     the nav, and a width-only clamp overflows there. */
+  font-size: clamp(1.75rem, min(5.4vw, 5.2vh), 4.5rem);
   line-height: 1.02;
   font-weight: 300;
   letter-spacing: -0.02em;
@@ -686,17 +695,17 @@ html body .rr-cine .rr-copy--end .rr-copy__body {
 html body .rr-cine .rr-copy--end .rr-copy__block::before {
   left: auto;
   right: -14rem;
-  background: radial-gradient(closest-side, rgba(14, 13, 15, 0.9) 0%, rgba(14, 13, 15, 0.72) 38%, rgba(14, 13, 15, 0.3) 70%, rgba(14, 13, 15, 0) 100%);
+  background: radial-gradient(closest-side, rgba(14, 13, 15, 0.95) 0%, rgba(14, 13, 15, 0.85) 40%, rgba(14, 13, 15, 0.45) 70%, rgba(14, 13, 15, 0) 100%);
 }
 
 /* The feature list: plain, quiet, and never mistaken for a UI control. */
 html body .rr-cine .rr-copy__features {
-  margin: 0.6rem 0 0;
+  margin: clamp(0.2rem, 0.8vh, 0.6rem) 0 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: clamp(0.25rem, 0.7vh, 0.5rem);
   max-width: 28rem;
 }
 

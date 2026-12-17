@@ -16,6 +16,7 @@ import type { TextureSet } from '../lib/useAssets'
 import type { SectionDriver } from '../lib/useScrollEngine'
 import { createSkyScene } from '../scenes/sky/SkyScene'
 import { createMoonScene } from '../scenes/moon/MoonScene'
+import { createIceScene } from '../scenes/ice/IceScene'
 import type { SceneHandle, Quality } from '../scenes/types'
 
 export type CameraSample = {
@@ -119,9 +120,23 @@ export function SceneStage({ drivers, textures, onReady, onSample }: StageProps)
       scene.add(moonScene.group)
     }
 
-    stageRef.current = { rebuildSky: () => { buildSky(); buildMoon() } }
+    // Section 3: the frozen lake, shown once its camera takes over.
+    let iceScene: SceneHandle | null = null
+    const buildIce = () => {
+      const set = texturesRef.current
+      if (!set.dawn) return
+      if (iceScene) {
+        scene.remove(iceScene.group)
+        iceScene.dispose()
+      }
+      iceScene = createIceScene({ textures: set, origin: [0, 0, 0], quality: detectQuality() })
+      scene.add(iceScene.group)
+    }
+
+    stageRef.current = { rebuildSky: () => { buildSky(); buildMoon(); buildIce() } }
     buildSky()
     buildMoon()
+    buildIce()
 
     const clock = new THREE.Clock()
     let frame = 0
@@ -155,7 +170,19 @@ export function SceneStage({ drivers, textures, onReady, onSample }: StageProps)
         const moonProgress = progress[1] ?? 0
         const entering = moonProgress > 0 || (progress[0] ?? 0) >= 0.999
         if (entering && activeIndex <= 1) moonScene.update(time, moonProgress)
-        moonScene.group.visible = activeIndex <= 1 && (progress[1] ?? 0) > 0
+        // Stays drawn until the ice exists, so there is never a frame with nothing in it.
+        moonScene.group.visible = activeIndex <= 1 || !iceScene
+      }
+      if (iceScene) {
+        const iceProgress = progress[2] ?? 0
+        if (activeIndex >= 2) {
+          iceScene.followCamera?.(active.camera)
+          iceScene.update(time, iceProgress)
+        }
+        // Keyed to whose camera is active, never to another section's progress: during a
+        // fast scroll the two scrub at different rates, and gating on `progress[1]` left
+        // the camera on an empty frame with no scene drawn at all.
+        iceScene.group.visible = activeIndex >= 2
       }
       floor.mesh.visible = activeIndex === 0
 
@@ -194,6 +221,7 @@ export function SceneStage({ drivers, textures, onReady, onSample }: StageProps)
       rig.dispose()
       sky?.dispose()
       moonScene?.dispose()
+      iceScene?.dispose()
       floor.geometry.dispose()
       floor.material.dispose()
       renderer.dispose()

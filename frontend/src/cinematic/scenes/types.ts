@@ -22,5 +22,13 @@ export type SceneHandle = {
   group: THREE.Group
   /** Called every frame with elapsed seconds and the section's own progress. */
   update: (time: number, progress: number) => void
+  /**
+   * Optional: the scene needs the viewer's position this frame.
+   *
+   * Section 3's rig travels from y=41 down to y=−12, so a world built at fixed
+   * coordinates is left behind: the camera ends up above empty sky. Scenes that must
+   * stay around the lens anchor themselves here. Called before `update`.
+   */
+  followCamera?: (camera: THREE.PerspectiveCamera) => void
   dispose: () => void
 }

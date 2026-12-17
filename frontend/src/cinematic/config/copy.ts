@@ -74,3 +74,22 @@ export const PAPERS_COPY = {
     'A citation gap list you can act on',
   ],
 } as const
+
+/**
+ * Section 3: improving a paper.
+ *
+ * The brief's frozen lake stands for the state a draft is stuck in; the sun and the
+ * flocks are what it is moving toward.
+ */
+export const CHECK_COPY = {
+  // Named for the question this section answers, not for the nav item above it:
+  // repeating the nav label verbatim printed the same words twice on screen.
+  eyebrow: 'Questions and answers',
+  headline: ['Ask what the paper', 'still needs to say'],
+  body: 'Put a question to your draft and get an answer drawn from the paper and the work it builds on, with the passage it came from always attached.',
+  features: [
+    'Answers grounded in your document, never invented',
+    'Every claim points back to a citation you can open',
+    'Says plainly when the paper does not cover it',
+  ],
+} as const

@@ -14,7 +14,7 @@ import { setScrollLocked } from '../cinematic/lib/scrollManager'
 import { SceneStage, type CameraSample } from '../cinematic/scene/SceneStage'
 import { SessionProvider, useSession } from '../cinematic/state/session'
 import { CameraOverlay } from '../cinematic/ui/ProgressOverlay'
-import { PAPERS_COPY } from '../cinematic/config/copy'
+import { PAPERS_COPY, CHECK_COPY } from '../cinematic/config/copy'
 import { SectionText } from '../cinematic/ui/SectionText'
 import { Header } from '../cinematic/ui/Header'
 import { Loader } from '../cinematic/ui/Loader'
@@ -56,6 +56,14 @@ function LandingInner() {
     return Math.min(fadeIn, fadeOut)
   })()
 
+  // Section 3's copy reads while the camera settles onto the lake.
+  const iceProgress = sample?.progress[2] ?? 0
+  const iceVisibility = (() => {
+    const fadeIn = Math.min(1, Math.max(0, (moonProgress - 0.85) / 0.15))
+    const fadeOut = 1 - Math.min(1, Math.max(0, (iceProgress - 0.6) / 0.25))
+    return Math.min(fadeIn, fadeOut)
+  })()
+
   return (
     <div className="rr-cine">
       <SceneStage drivers={drivers} textures={textures} onReady={() => undefined} onSample={setSample} />
@@ -63,6 +71,7 @@ function LandingInner() {
       <Header />
       <SkyText visibility={skyVisibility} introduced={introDone} />
       <SectionText copy={PAPERS_COPY} visibility={introDone ? moonVisibility : 0} align="end" />
+      <SectionText copy={CHECK_COPY} visibility={introDone ? iceVisibility : 0} align="start" />
       <ScrollPrompt visible={introDone && skyVisibility > 0.5} />
 
       <main>
