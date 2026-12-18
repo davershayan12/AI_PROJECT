@@ -77,6 +77,7 @@ export function SceneStage({ drivers, textures, onReady, onSample }: StageProps)
   onSampleRef.current = onSample
   // Set when the sky scene is (re)built, so React's texture updates reach the stage.
   const stageRef = useRef<{ rebuildSky: () => void } | null>(null)
+  const buildCrystalRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     const host = mount.current
@@ -141,6 +142,33 @@ export function SceneStage({ drivers, textures, onReady, onSample }: StageProps)
     buildSky()
     buildMoon()
     buildIce()
+
+    // Section 4 magnifier crystal: a floating crystal plane that rides in front of the
+    // camera over the lake, so the "image" and the sea below read as one composition
+    // instead of two detached layers.
+    let crystalMesh: THREE.Mesh | null = null
+    const buildCrystal = () => {
+      const set = texturesRef.current
+      if (!set.crystals) return
+      if (crystalMesh) {
+        scene.remove(crystalMesh)
+        crystalMesh.geometry.dispose()
+        ;(crystalMesh.material as THREE.Material).dispose()
+      }
+      const material = new THREE.MeshBasicMaterial({
+        map: set.crystals,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      })
+      const geometry = new THREE.PlaneGeometry(16, 16)
+      crystalMesh = new THREE.Mesh(geometry, material)
+      crystalMesh.visible = false
+      scene.add(crystalMesh)
+    }
+    buildCrystal()
+    buildCrystalRef.current = buildCrystal
 
     /*
      * The section 2 -> 3 hand-over.
@@ -276,7 +304,10 @@ export function SceneStage({ drivers, textures, onReady, onSample }: StageProps)
       if (iceScene) {
         const iceProgress = progress[2] ?? 0
         if (activeIndex >= 2) {
-          iceScene.followCamera?.(active.camera)
+          // In section 4 the camera travels over the lake instead of the lake following
+          // it, so the sea below and the sky above read as one connected scene with
+          // real parallax instead of a detached backdrop sliding under the lens.
+          if (activeIndex === 2) iceScene.followCamera?.(active.camera)
           iceScene.update(time, iceProgress)
         } else if (blending) {
           // Anchored to section 2's camera while it is only showing through the wipe.
@@ -347,6 +378,17 @@ export function SceneStage({ drivers, textures, onReady, onSample }: StageProps)
         renderer.render(scene, camera)
       }
 
+      if (crystalMesh) {
+        crystalMesh.visible = activeIndex === 3
+        if (crystalMesh.visible) {
+          const dir = new THREE.Vector3()
+          camera.getWorldDirection(dir)
+          crystalMesh.position.copy(camera.position).add(dir.multiplyScalar(12))
+          crystalMesh.position.y -= 2
+          crystalMesh.lookAt(camera.position)
+        }
+      }
+
       sampleTimer += delta
       if (sampleTimer > 0.25 && onSampleRef.current) {
         sampleTimer = 0
@@ -394,6 +436,11 @@ export function SceneStage({ drivers, textures, onReady, onSample }: StageProps)
       sky?.dispose()
       moonScene?.dispose()
       iceScene?.dispose()
+      if (crystalMesh) {
+        scene.remove(crystalMesh)
+        crystalMesh.geometry.dispose()
+        ;(crystalMesh.material as THREE.Material).dispose()
+      }
       floor.geometry.dispose()
       floor.material.dispose()
       renderer.dispose()
@@ -404,6 +451,7 @@ export function SceneStage({ drivers, textures, onReady, onSample }: StageProps)
   // Textures load after the stage mounts, so rebuild the sky scene when they land.
   useEffect(() => {
     if (textures.sky) stageRef.current?.rebuildSky()
+    if (textures.crystals) buildCrystalRef.current?.()
   }, [textures])
 
   return <div ref={mount} className="rr-canvas" aria-hidden="true" />
