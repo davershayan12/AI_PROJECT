@@ -8,6 +8,9 @@
  *  - sections 3 and 4 add a slow Brownian drift around a pivot;
  *  - on desktop the pointer tilts the camera and rolls it slightly.
  *
+ * The section 1 -> 2 hand-over is not done here: it blends the two finished cameras in
+ * `scene/s12Handover.ts`, so each section's own camera stays a clean, independent rig.
+ *
  * Every number here comes from config/camera.ts and config/sections.ts.
  */
 
@@ -25,6 +28,33 @@ const ROLL = -0.05
 /** Section 2 dollies in over its first 30%: cameraZTranslate 2.5 -> 0. */
 const MOON_DOLLY_DISTANCE = 2.5
 const MOON_DOLLY_RANGE = 0.3
+
+/**
+ * Section 1 -> 2 hand-over (see `scene/s12Handover.ts`).
+ *
+ * Section 1 ends by pushing INTO the paper vortex, so the ring of sheets sweeps past
+ * the lens instead of stopping short. Section 2 then starts behind its first marker
+ * and settles forward onto it, reading as a pull-back that reveals the earth from
+ * outside. The two cameras are blended across this window, never cut.
+ */
+export const S12_HANDOVER = {
+  /** Scroll progress of section 1 where the push inside begins and the sky is fully gone. */
+  skyInsideFrom: 0.6,
+  skyInsideTo: 1,
+  /** How far inside the vortex the section 1 camera travels, in world units. */
+  skyInsideDistance: 30,
+  /**
+   * How far BEHIND its first marker section 2's camera starts, in world units.
+   *
+   * Its opening path runs from z = -24.9 to -22.1, and the earth sits at z = -17.8, so
+   * the camera starts further out in space and settles in toward the marker: arriving
+   * from outside the system, not from just in front of the planet.
+   */
+  moonApproach: 8,
+  /** Section 2 settles onto its marker over this range (it holds until ~60%). */
+  moonApproachFrom: 0,
+  moonApproachTo: 0.3,
+} as const
 
 export type SectionCamera = {
   index: number
@@ -114,10 +144,31 @@ export function createCameraRig(aspect: number, reducedMotion: boolean): CameraR
       entry.camera.lookAt(entry.focus)
       entry.camera.position.z -= data.zOffset
 
+      // 3b. "Going inside": section 1 keeps pushing into the vortex, so the ring of
+      // sheets sweeps past the lens instead of the frame simply cutting.
+      if (entry.index === 0) {
+        const inside = THREE.MathUtils.smoothstep(
+          sectionProgress,
+          S12_HANDOVER.skyInsideFrom,
+          S12_HANDOVER.skyInsideTo,
+        )
+        // Deeper is more negative z: the section offset is undone below, so this is the
+        // camera's real depth in the shared frame.
+        if (inside > 0) entry.camera.position.z -= S12_HANDOVER.skyInsideDistance * inside
+      }
+
       // 4. The moon scene dollies forward over its first 30%.
       if (entry.index === 1) {
         const dolly = MOON_DOLLY_DISTANCE * (1 - clamp(sectionProgress / MOON_DOLLY_RANGE, 0, 1))
         entry.camera.position.z += dolly
+        // "From the outside": section 2 starts further out in space and settles onto its
+        // marker, so the earth is revealed by approach rather than appearing at full size.
+        const closing = THREE.MathUtils.smoothstep(
+          sectionProgress,
+          S12_HANDOVER.moonApproachFrom,
+          S12_HANDOVER.moonApproachTo,
+        )
+        entry.camera.position.z -= S12_HANDOVER.moonApproach * (1 - closing)
       }
 
       if (data.brownianDrift) {

@@ -55,6 +55,11 @@ export function CameraOverlay({ sample }: { sample: CameraSample | null }) {
           <div style={{ marginTop: '.3rem', color: 'var(--rr-ink)' }}>pos {vec(sample.position)}</div>
           <div>focus {vec(sample.focus)}</div>
           <div>focal {sample.focal.toFixed(1)}mm</div>
+          {sample.handover ? (
+            <div>
+              handover {sample.handover.map((value) => value.toFixed(3)).join(' / ')}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

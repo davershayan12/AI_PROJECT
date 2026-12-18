@@ -71,13 +71,19 @@ const LAKE_FRAGMENT = /* glsl */ `
   // A little hash noise, so the ice grain is irregular.
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
+  // Value noise interpolated between cells. A raw hash at integer cells paints a visible
+  // checkerboard when the camera is low and close; smoothing the cells gives grain.
   float noise(vec2 p) {
-    vec2 i = floor(p * 6.0);
-    return hash(i);
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+               mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
   }
 
   void main() {
-    // Cracks: ridged lines in a few directions, thinning with depth.
+    // Cracks: sharp ridged lines in two directions, so the lake reads as fractured ice
+    // rather than a rippling liquid. A wider threshold makes broad soft waves.
     vec2 p = vWorld.xz * 0.18;
     float crackA = abs(sin(p.x * 3.1 + p.y * 1.7 + noise(p) * 2.0));
     float crackB = abs(sin(p.y * 2.3 - p.x * 1.1 + noise(p + 7.0) * 3.0));
@@ -93,6 +99,8 @@ const LAKE_FRAGMENT = /* glsl */ `
     float glint = pow(max(dot(normalize(vec3(ripple - 0.5, 1.0, ripple - 0.5)), normalize(sunDir + viewDir)), 0.0), 60.0);
 
     vec3 colour = mix(uDeep, uIce, 0.35 + 0.65 * ripple);
+    // Fine grain over the base colour; this is what stops the lake reading as a flat texture.
+    colour *= 0.94 + noise(vWorld.xz * 2.6) * 0.12;
     colour += uSheen * (cracks * 0.3 + spec * 0.45 + glint * 0.3);
 
     // Fade the far edge into the sky so the lake has no visible boundary.
