@@ -17,7 +17,7 @@ import type { SectionDriver } from '../lib/useScrollEngine'
 import { createSkyScene } from '../scenes/sky/SkyScene'
 import { createMoonScene } from '../scenes/moon/MoonScene'
 import { createIceScene } from '../scenes/ice/IceScene'
-import { createS12Ripple, s12Blend, s12Active, blendS12Camera, rippleStrength } from './s12Handover'
+import { createS12Ripple, s12Blend, s12Active, s12Owner, rippleStrength } from './s12Handover'
 import { createWipeComposite } from './wipeComposite'
 import type { SceneHandle, Quality } from '../scenes/types'
 
@@ -227,8 +227,6 @@ export function SceneStage({ drivers, textures, onReady, onSample }: StageProps)
      */
     let ripple: ReturnType<typeof createS12Ripple> | null = null
     let crossTarget: THREE.WebGLRenderTarget | null = null
-    // A scratch lens for the blended view; it never becomes a section camera.
-    const crossCamera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 4000)
 
     const clock = new THREE.Clock()
     let frame = 0
@@ -292,14 +290,16 @@ export function SceneStage({ drivers, textures, onReady, onSample }: StageProps)
       }
       floor.mesh.visible = activeIndex === 0 && !crossing
 
-      // The blended lens: position, facing and focal length all interpolate, so the
-      // hand-over never cuts from one viewpoint to another.
+      // The hand-over shows one section's own camera at a time: section 1's dive into the
+      // vortex, then (at the ripple's peak) section 2's approach from outside the earth.
+      // The switch is hidden by the strongest part of the ripple.
+      const owner = crossing ? s12Owner(blend) : 0
       let camera = active.camera
       if (crossing) {
-        camera = blendS12Camera(rig.cameras[0]?.camera ?? active.camera, rig.cameras[1]?.camera ?? active.camera, blend, crossCamera)
-        // Both scenes stay drawn while the frame is shared; the camera is what separates
-        // them, so no visibility toggle can leave the frame empty mid-blend.
-        if (sky) sky.group.visible = true
+        camera = rig.cameras[owner]?.camera ?? active.camera
+        // Only the owner's scene is drawn; the ripple pass distorts its frame.
+        if (sky) sky.group.visible = owner === 0
+        if (moonScene) moonScene.group.visible = owner === 1
       } else if (sky) {
         sky.group.visible = activeIndex === 0
       }

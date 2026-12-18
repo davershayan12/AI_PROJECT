@@ -106,6 +106,19 @@ export const RIGS: CameraRig[] = [RIG_SKY, RIG_MOON, RIG_DAWN, RIG_PASS]
 /** Where section 1 opens its sub-scene (the exported shoal empty). */
 export const SKY_ORIGIN: Vec3 = [-0.1145, -6.0547, 0]
 
+/**
+ * Centre of section 1's paper vortex ring, in world units.
+ *
+ * The vortex group sits at [3.4, -0.4, 0] inside the sky group (which is placed at
+ * SKY_ORIGIN); the ring itself is a horizontal loop of radius 4.5 around that point.
+ * The section 1 -> 2 hand-over flies the camera into this centre.
+ */
+export const VORTEX_CENTRE: Vec3 = [
+  SKY_ORIGIN[0] + 3.4,
+  SKY_ORIGIN[1] - 0.4,
+  SKY_ORIGIN[2],
+]
+
 /** The moon's own transform, exported separately from the camera data. */
 export const EARTH_TRANSFORM = {
   position: [0, -4.7923, -17.8219] as Vec3,

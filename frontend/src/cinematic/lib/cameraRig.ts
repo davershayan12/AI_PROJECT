@@ -15,7 +15,7 @@
  */
 
 import * as THREE from 'three'
-import { RIGS, type CameraRig, type Vec3 } from '../config/camera'
+import { RIGS, VORTEX_CENTRE, type CameraRig, type Vec3 } from '../config/camera'
 import { SECTIONS } from '../config/sections'
 import { brownian, clamp, map } from './math'
 import { createMarkerTimelines, type MarkerTimelines } from './markerTimelines'
@@ -32,26 +32,26 @@ const MOON_DOLLY_RANGE = 0.3
 /**
  * Section 1 -> 2 hand-over (see `scene/s12Handover.ts`).
  *
- * Section 1 ends by pushing INTO the paper vortex, so the ring of sheets sweeps past
- * the lens instead of stopping short. Section 2 then starts behind its first marker
- * and settles forward onto it, reading as a pull-back that reveals the earth from
- * outside. The two cameras are blended across this window, never cut.
+ *  - Section 1 ends by flying INSIDE the paper vortex: the ring of sheets is a horizontal
+ *    loop centred at world [3.29, -6.45, 0] (radius 4.5, see SkyScene/Vortex), and the
+ *    camera finishes at [0, -11.2, 0] below-left of it. Going inside therefore means
+ *    moving toward the ring's centre (+x, +y), not along z.
+ *  - Section 2 starts OUTSIDE the earth and travels INWARD: its camera sits at z = -23.28
+ *    looking toward the earth at z = -17.82, so 'outside' is further away (more negative
+ *    z) and it eases toward the planet as its scroll advances.
+ *
+ * The two moves are separate shots joined by the ripple: section 1's dive ends inside the
+ * ring, and section 2's approach picks up outside the earth.
  */
 export const S12_HANDOVER = {
   /** Scroll progress of section 1 where the push inside begins and the sky is fully gone. */
   skyInsideFrom: 0.6,
   skyInsideTo: 1,
-  /** How far inside the vortex the section 1 camera travels, in world units. */
-  skyInsideDistance: 30,
-  /**
-   * How far BEHIND its first marker section 2's camera starts, in world units.
-   *
-   * Its opening path runs from z = -24.9 to -22.1, and the earth sits at z = -17.8, so
-   * the camera starts further out in space and settles in toward the marker: arriving
-   * from outside the system, not from just in front of the planet.
-   */
+  /** How far toward the vortex centre (world units) the section 1 camera flies. */
+  skyInsideDistance: 5,
+  /** How far OUTSIDE (behind) its first marker section 2's camera starts, in world units. */
   moonApproach: 8,
-  /** Section 2 settles onto its marker over this range (it holds until ~60%). */
+  /** Section 2 travels inward onto its marker over this range (it holds until ~60%). */
   moonApproachFrom: 0,
   moonApproachTo: 0.3,
 } as const
@@ -144,17 +144,25 @@ export function createCameraRig(aspect: number, reducedMotion: boolean): CameraR
       entry.camera.lookAt(entry.focus)
       entry.camera.position.z -= data.zOffset
 
-      // 3b. "Going inside": section 1 keeps pushing into the vortex, so the ring of
-      // sheets sweeps past the lens instead of the frame simply cutting.
+      // 3b. "Going inside": section 1 ends by flying INTO the paper vortex. The ring is a
+      // horizontal loop centred at VORTEX_CENTRE, so the fly-in moves toward that point
+      // in x and y (the camera ends below-left of the ring), not along z.
       if (entry.index === 0) {
         const inside = THREE.MathUtils.smoothstep(
           sectionProgress,
           S12_HANDOVER.skyInsideFrom,
           S12_HANDOVER.skyInsideTo,
         )
-        // Deeper is more negative z: the section offset is undone below, so this is the
-        // camera's real depth in the shared frame.
-        if (inside > 0) entry.camera.position.z -= S12_HANDOVER.skyInsideDistance * inside
+        if (inside > 0) {
+          const t = S12_HANDOVER.skyInsideDistance * inside
+          // Normalise the horizontal offset so the move is a constant distance whatever
+          // the path's exact end point, then step toward the ring centre.
+          const dx = VORTEX_CENTRE[0] - entry.camera.position.x
+          const dy = VORTEX_CENTRE[1] - entry.camera.position.y
+          const len = Math.hypot(dx, dy) || 1
+          entry.camera.position.x += (dx / len) * Math.min(t, len)
+          entry.camera.position.y += (dy / len) * Math.min(t, len)
+        }
       }
 
       // 4. The moon scene dollies forward over its first 30%.

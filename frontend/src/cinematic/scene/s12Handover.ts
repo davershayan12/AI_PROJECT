@@ -1,35 +1,28 @@
 /**
- * Section 1 -> 2 hand-over: blend the two cameras and ripple the frame like water.
+ * Section 1 -> 2 hand-over: a ripple-hidden hand-over between two independent cameras.
  *
- * The old version cut: section 1's camera stopped, then section 2's camera took over in
- * a single frame, and a dark scrim tried to hide the jump. This one never cuts:
- *  - the two finished cameras are interpolated (position, facing and focal length), so
- *    the lens travels continuously from inside the vortex out to the earth;
- *  - the frame is drawn through a ripple distortion whose strength rises and falls with
- *    the blend, so the hand-over reads as a surface disturbance rather than a wipe.
+ * The two shots do not share a viewpoint:
+ *  - section 1 ends by flying INTO the paper vortex;
+ *  - section 2 starts OUTSIDE the earth and travels INWARD toward it.
  *
- * Section 1 pushes in (z goes negative, see S12_HANDOVER.skyInsideDistance) and section
- * 2 starts from outside its first marker, so the interpolated camera always has somewhere
- * to travel between them.
+ * Interpolating between those two camera positions would sweep the lens backwards
+ * through empty space (tried; it shows a blank sliver). Instead each camera keeps its own
+ * continuous motion and the hand-over is a switch at the ripple's strongest point: the
+ * water distortion rises over the last of section 1, reaches full strength exactly at the
+ * cut, and falls away as section 2's approach takes over. The eye reads one continuous
+ * dive; the two motions never have to meet in world space.
  */
 
 import * as THREE from 'three'
 
-/**
- * Where the blend starts and finishes, in scroll progress.
- *
- * Section 1's scroll range is short, so its progress moves fast: a narrow window would
- * snap the blend through in a few frames. Starting at 0.6 gives the hand-over roughly
- * twice the scroll distance to play out.
- */
-const SKY_BLEND_FROM = 0.6
-const SKY_BLEND_TO = 1
-const MOON_BLEND_FROM = 0
-const MOON_BLEND_TO = 0.3
+/** Where the ripple starts and finishes, in scroll progress of each section. */
+const SKY_RIPPLE_FROM = 0.78
+const SKY_RIPPLE_TO = 1
+const MOON_RIPPLE_FROM = 0
+const MOON_RIPPLE_TO = 0.22
 
 /** Ripple rings per screen height, and how fast they expand. */
 const RIPPLE_RINGS = 26
-const RIPPLE_SPEED = 5.5
 /** Peak UV displacement at full strength; strong enough to read as water. */
 const RIPPLE_DISPLACEMENT = 0.045
 
@@ -83,36 +76,29 @@ export type S12Ripple = {
 /**
  * How far through the S1 -> S2 hand-over the scroll is, 0..1.
  *
- * Section 1 decides the first half (it is the one travelling inside) and section 2 the
- * second (it is the one arriving from outside). Taking the larger keeps the blend moving
- * whichever section the scroll is currently in.
+ * Section 1's own progress raises the ripple as it dives into the vortex; section 2's
+ * early progress lowers it as its approach takes over. Taking the larger keeps the
+ * hand-over moving whichever section the scroll is currently inside.
  */
 export function s12Blend(skyProgress: number, moonProgress: number): number {
-  const out = THREE.MathUtils.smoothstep(skyProgress, SKY_BLEND_FROM, SKY_BLEND_TO)
-  const into = THREE.MathUtils.smoothstep(moonProgress, MOON_BLEND_FROM, MOON_BLEND_TO)
+  const out = THREE.MathUtils.smoothstep(skyProgress, SKY_RIPPLE_FROM, SKY_RIPPLE_TO)
+  const into = THREE.MathUtils.smoothstep(moonProgress, MOON_RIPPLE_FROM, MOON_RIPPLE_TO)
   return THREE.MathUtils.clamp(Math.max(out, into), 0, 1)
 }
 
-/** True while both sections share the frame. */
+/** True while the ripple pass should draw the shared frame. */
 export function s12Active(blend: number): boolean {
   return blend > 0 && blend < 1
 }
 
-/** Interpolate two section cameras into `target`: position, facing and focal length. */
-export function blendS12Camera(
-  from: THREE.PerspectiveCamera,
-  to: THREE.PerspectiveCamera,
-  t: number,
-  target: THREE.PerspectiveCamera,
-): THREE.PerspectiveCamera {
-  target.position.lerpVectors(from.position, to.position, t)
-  target.quaternion.slerpQuaternions(from.quaternion, to.quaternion, t)
-  target.fov = THREE.MathUtils.lerp(from.fov, to.fov, t)
-  target.aspect = from.aspect
-  target.near = from.near
-  target.far = from.far
-  target.updateProjectionMatrix()
-  return target
+/**
+ * Which section's camera is showing at a given blend, 0 = section 1, 1 = section 2.
+ *
+ * The switch happens at the ripple's peak (blend 0.5), where the distortion is strongest
+ * and hiding the cut reads as a single dive through the water surface.
+ */
+export function s12Owner(blend: number): 0 | 1 {
+  return blend >= 0.5 ? 1 : 0
 }
 
 /**
