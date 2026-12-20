@@ -1,5 +1,5 @@
 /**
- * The four scroll sections.
+ * The three scroll sections.
  *
  * Heights and ScrollTrigger ranges come from the original scene spec and are kept
  * as data so the scene components stay free of magic numbers.
@@ -50,16 +50,6 @@ export const SECTIONS: SectionConfig[] = [
     scrollEnd: 'bottom top-=120%',
     pathRangeEnd: 1,
     cameraZOffset: 50,
-    brownianDrift: true,
-  },
-  {
-    index: 3,
-    id: 'improve',
-    heightVh: 1000,
-    scrollStart: 'top top+=100%',
-    scrollEnd: 'bottom bottom',
-    pathRangeEnd: 0.99,
-    cameraZOffset: 5,
     brownianDrift: true,
   },
 ]

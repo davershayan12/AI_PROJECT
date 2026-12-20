@@ -43,8 +43,8 @@ export const MOON_SHOAL_PATHS = {
 
 export const RIG_MOON: CameraRig = {
   focalLength: [[65, -0.0017], [80, 1]],
-  cameraMarkers: [[0, 0], [0, 0.596], [1, 1]],
-  targetMarkers: [[0, 0], [0, 0.596], [1, 1]],
+  cameraMarkers: [[0, 0], [0, 0.3], [1, 1]],
+  targetMarkers: [[0, 0], [0, 0.3], [1, 1]],
   uiMarkers: [[0, 0.0818], [0, 0.207], [0, 0.3322], [0, 0.4574], [0, 0.5826], [0.3044, 0.7162]],
   cameraPath: [
     [0, -4.7923, -23.277],
@@ -101,7 +101,7 @@ export const RIG_PASS: CameraRig = {
 }
 
 /** Rigs in section order, matching SECTIONS. */
-export const RIGS: CameraRig[] = [RIG_SKY, RIG_MOON, RIG_DAWN, RIG_PASS]
+export const RIGS: CameraRig[] = [RIG_SKY, RIG_MOON, RIG_DAWN]
 
 /** Where section 1 opens its sub-scene (the exported shoal empty). */
 export const SKY_ORIGIN: Vec3 = [-0.1145, -6.0547, 0]
@@ -114,7 +114,7 @@ export const SKY_ORIGIN: Vec3 = [-0.1145, -6.0547, 0]
  * The section 1 -> 2 hand-over flies the camera into this centre.
  */
 export const VORTEX_CENTRE: Vec3 = [
-  SKY_ORIGIN[0] + 3.4,
+  SKY_ORIGIN[0],
   SKY_ORIGIN[1] - 0.4,
   SKY_ORIGIN[2],
 ]
@@ -136,5 +136,5 @@ export const EARTH_TRANSFORM = {
  */
 export const MOON_SCALE_FACTOR = 0.62
 
-/** Section 4's magnifier crystal sits this far in front of the start camera. */
+/** Section 4 start camera offset. */
 export const PASS_START_CAMERA: Vec3 = [0, -6, 55.14]

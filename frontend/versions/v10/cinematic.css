@@ -1,0 +1,756 @@
+/* Cinematic landing styles.
+   Palette: config/palette.ts — ink #EEEFF2, silver #D3D5DB, cool grey #9A9BA7,
+   warm grey #5D585B, dark #1F1D1F, vignette #0E0D0F.
+   Calm, neutral graphite and silver. No accent hue: there is no primary-action
+   colour in the brief, so CTAs are ink-outlined pills rather than coloured chips. */
+
+:root,
+.rr-cine {
+  --rr-ink: #eeeff2;
+  --rr-silver: #d3d5db;
+  --rr-cool-grey: #9a9ba7;
+  --rr-warm-grey: #5d585b;
+  --rr-dark: #1f1d1f;
+  --rr-vignette: #0e0d0f;
+}
+
+.rr-cine {
+  position: relative;
+  background: var(--rr-dark);
+  color: var(--rr-ink);
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  /* Root size: 1rem is 10px at a 1440px viewport. */
+  font-size: clamp(12px, 0.6944vw, 16px);
+  isolation: isolate;
+}
+
+.rr-cine a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.rr-cine :focus-visible {
+  outline: 1px solid var(--rr-ink);
+  outline-offset: 3px;
+}
+
+/* The page is locked until the intro unlocks it. */
+html.rr-scroll-locked,
+html.rr-scroll-locked body {
+  overflow: hidden;
+}
+
+/* ---------- Canvas ---------- */
+
+.rr-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.rr-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Loader ---------- */
+
+.rr-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 50%, #3b383b 0%, var(--rr-dark) 70%);
+  cursor: pointer;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.rr-loader__ring {
+  position: relative;
+  width: 9rem;
+  height: 9rem;
+  transform: rotate(-90deg);
+}
+
+.rr-loader__number {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+  color: var(--rr-ink);
+  transform: rotate(90deg);
+}
+
+.rr-loader__hint {
+  position: absolute;
+  bottom: 3rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.rr-load-error {
+  position: fixed;
+  bottom: 2.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  font-size: 0.8rem;
+  color: var(--rr-cool-grey);
+}
+
+/* ---------- Header frame ---------- */
+
+.rr-header {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.rr-header > * {
+  pointer-events: auto;
+}
+
+/* Bare text buttons: no chip background, no border. */
+.rr-cine button {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: inherit;
+  box-shadow: none;
+}
+
+.rr-logo {
+  position: absolute;
+  left: 2.6rem;
+  top: 2.2rem;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  color: var(--rr-ink);
+}
+
+.rr-logo__mark {
+  flex: none;
+  width: 1.9rem;
+  height: 3rem;
+}
+
+/* The global svg preflight sizes SVG from font-size; give the feather a fixed box. */
+.rr-logo__mark svg {
+  width: 1.9rem;
+  height: 3rem;
+  display: block;
+  color: var(--rr-ink);
+  fill: none;
+}
+
+.rr-logo__wordmark {
+  display: block;
+  color: var(--rr-ink);
+  font-weight: 400;
+  font-size: 1.05rem;
+  letter-spacing: 0.26em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.rr-hairline {
+  position: absolute;
+  top: 2.85rem;
+  left: 15rem;
+  right: 6.4rem;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(238, 239, 242, 0) 0%,
+    rgba(238, 239, 242, 0.35) 12%,
+    rgba(238, 239, 242, 0.35) 88%,
+    rgba(238, 239, 242, 0.1) 100%
+  );
+}
+
+.rr-nav {
+  position: absolute;
+  left: 2.6rem;
+  top: 7.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  min-height: 0;
+}
+
+.rr-nav__item {
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+  color: var(--rr-ink);
+  max-width: 13rem;
+  line-height: 1.35;
+  transition: opacity 0.25s ease;
+}
+
+.rr-nav__item:hover,
+.rr-nav__item:focus-visible {
+  opacity: 1;
+}
+
+.rr-menu-button,
+.rr-sound-button {
+  position: absolute;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+/* The burger sits on an ink disc with a dark icon, as in the brief. */
+.rr-menu-button {
+  right: 2.6rem;
+  top: 1.65rem;
+  z-index: 2;
+  background: var(--rr-ink);
+  color: var(--rr-dark);
+}
+
+.rr-menu-button__lines {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.rr-menu-button__line {
+  width: 0.95rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.rr-sound-button {
+  right: 2.6rem;
+  bottom: 2.4rem;
+  border: 1px solid rgba(238, 239, 242, 0.55);
+  background: transparent;
+}
+
+.rr-sound-button__bars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12rem;
+  height: 1rem;
+}
+
+.rr-sound-button__bar {
+  width: 2px;
+  height: 0.4rem;
+  background: var(--rr-ink);
+  transform-origin: center;
+}
+
+.rr-sound-button.is-on .rr-sound-button__bar {
+  animation: rr-equalise 1s ease-in-out infinite;
+  animation-delay: var(--rr-bar-delay, 0s);
+}
+
+@keyframes rr-equalise {
+  0%, 100% { transform: scaleY(0.5); }
+  50% { transform: scaleY(1.6); }
+}
+
+/* ---------- Full-screen menu ---------- */
+
+.rr-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: rgba(31, 29, 31, 0.86);
+  backdrop-filter: blur(10px);
+  visibility: hidden;
+  opacity: 0;
+}
+
+.rr-menu__list {
+  display: grid;
+  gap: 3.4rem;
+  justify-items: center;
+}
+
+.rr-menu__list .rr-nav__item {
+  font-size: 1.1rem;
+}
+
+.rr-menu-close {
+  position: absolute;
+  right: 2.6rem;
+  top: 1.65rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--rr-ink);
+  color: var(--rr-dark);
+  border: 0;
+}
+
+/* ---------- Scroll prompt ---------- */
+
+.rr-scroll-prompt {
+  position: fixed;
+  bottom: 2.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  pointer-events: none;
+}
+
+.rr-scroll-prompt__label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.rr-scroll-prompt__line {
+  width: 1px;
+  height: 2.2rem;
+  background: linear-gradient(180deg, var(--rr-ink), transparent);
+  animation: rr-scroll-line 2.2s ease-in-out infinite;
+}
+
+@keyframes rr-scroll-line {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* ---------- Scroll sections ---------- */
+
+.rr-section {
+  position: relative;
+  width: 100%;
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-scroll-prompt__line,
+  .rr-sound-button.is-on .rr-sound-button__bar {
+    animation: none;
+  }
+}
+
+/* ---------- Tablet and phone ---------- */
+
+@media (max-width: 1023px) {
+  .rr-cine {
+    font-size: 13px;
+  }
+  .rr-hairline {
+    left: 13rem;
+  }
+  .rr-scroll-prompt {
+    bottom: 5.6rem;
+  }
+}
+
+@media (max-height: 520px) {
+  .rr-scroll-prompt {
+    display: none;
+  }
+}
+
+@media (max-width: 743px) {
+  .rr-cine {
+    font-size: 12px;
+  }
+  .rr-logo {
+    left: 1.6rem;
+  }
+  .rr-menu-button,
+  .rr-sound-button {
+    right: 1.6rem;
+  }
+  .rr-hairline,
+  .rr-nav {
+    display: none;
+  }
+}
+
+/* ---------- Cascade fixes ----------
+   The app still loads the old landing stylesheet, which styles `nav` as a chip and
+   `button` as a pill. These selectors outrank it without touching the workspace. */
+
+html body .rr-cine button {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+html body .rr-cine .rr-header .rr-nav {
+  position: absolute;
+  top: 7.4rem;
+  left: 2.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 1.25rem;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* The menu list is centred inside the full-screen panel. */
+html body .rr-cine .rr-menu .rr-menu__list {
+  position: static;
+  align-items: center;
+  gap: 3.4rem;
+}
+
+/* The logo is a row: an icon beside the wordmark, never centred on it. */
+html body .rr-cine .rr-logo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--rr-ink);
+}
+
+html body .rr-cine .rr-logo .rr-logo__wordmark {
+  display: block;
+  font-weight: 400;
+  font-size: 1.05rem;
+  letter-spacing: 0.26em;
+  line-height: 1.15;
+  color: var(--rr-ink);
+  text-transform: uppercase;
+  text-align: left;
+}
+
+/* Solid ink discs keep their fill after the button reset above. */
+html body .rr-cine .rr-menu-button,
+html body .rr-cine .rr-menu-close {
+  background: var(--rr-ink);
+  color: var(--rr-dark);
+  border-radius: 50%;
+}
+
+html body .rr-cine .rr-sound-button {
+  border: 1px solid rgba(238, 239, 242, 0.55);
+  border-radius: 50%;
+}
+
+@media (max-width: 743px) {
+  html body .rr-cine .rr-header .rr-nav {
+    display: none;
+  }
+}
+
+/* The third label wraps to two lines; never let a fixed height scramble it. */
+html body .rr-cine .rr-nav__item {
+  display: block;
+  flex: none;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  line-height: 1.5;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--rr-ink);
+  opacity: 0.85;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  text-align: left;
+}
+
+/* Size each label to its own text so the longer labels wrap inside a centred box
+   rather than squeezing against a 13rem cap. */
+html body .rr-cine .rr-nav__item {
+  display: inline-block;
+  max-width: none;
+  width: auto;
+}
+
+html body .rr-cine .rr-menu__list .rr-nav__item {
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- */
+/* Section 1 copy: the opening statement, sitting above the canvas. */
+/* ---------------------------------------------------------------- */
+
+html body .rr-cine .rr-copy {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  /* Sit below the fixed header, not centred in the viewport. Centring works on a tall
+     window but collides with the nav on a short one (a laptop with browser chrome). */
+  align-items: flex-start;
+  padding: clamp(15rem, 30vh, 19rem) clamp(1.25rem, 7vw, 7.5rem) 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+  overflow: hidden;
+}
+
+html body .rr-cine .rr-copy__block {
+  position: relative;
+  max-width: 34rem;
+  /* No max-height/overflow here: the scrim is an oversized pseudo-element, and clipping
+     the block would slice a visible rectangle out of it. The type is height-aware, so the
+     content fits; the copy panel above already bounds it to the space below the header. */
+  padding-right: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.5rem, 1.3vh, 1.1rem);
+  /* Belt and braces: a soft shadow keeps every line readable over bright moving paper. */
+  text-shadow: 0 2px 8px rgba(14, 13, 15, 0.7);
+}
+
+/* A soft scrim so body copy stays legible while bright paper flies behind it.
+   A wide, fully-feathered ellipse: no edge ever meets the scene. */
+html body .rr-cine .rr-copy__block::before {
+  content: '';
+  position: absolute;
+  left: -14rem;
+  top: -12rem;
+  width: 58rem;
+  height: 40rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(14, 13, 15, 0.95) 0%, rgba(14, 13, 15, 0.85) 40%, rgba(14, 13, 15, 0.45) 70%, rgba(14, 13, 15, 0) 100%);
+  pointer-events: none;
+}
+
+html body .rr-cine .rr-copy__eyebrow {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rr-silver);
+}
+
+html body .rr-cine .rr-copy__headline {
+  margin: 0;
+  /* Height-aware as well as width-aware: a short laptop window leaves less room below
+     the nav, and a width-only clamp overflows there. */
+  font-size: clamp(1.75rem, min(5.4vw, 5.2vh), 4.5rem);
+  line-height: 1.02;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: var(--rr-ink);
+}
+
+html body .rr-cine .rr-copy__line {
+  display: block;
+}
+
+html body .rr-cine .rr-copy__body {
+  margin: 0.35rem 0 0;
+  max-width: 30rem;
+  font-size: clamp(0.9375rem, 1.1vw, 1.0625rem);
+  line-height: 1.65;
+  color: var(--rr-silver);
+}
+
+@media (max-width: 600px) {
+  html body .rr-cine .rr-copy {
+    align-items: flex-end;
+    /* Leave room for the sound and scroll controls at the bottom. */
+    padding-bottom: 6.5rem;
+  }
+
+  /* Keep the copy clear of the header's nav block on phones. */
+  html body .rr-cine .rr-copy__block {
+    gap: 0.75rem;
+  }
+
+  html body .rr-cine .rr-copy__block::before {
+    left: -6rem;
+    top: -6rem;
+    width: 34rem;
+    height: 26rem;
+    background: radial-gradient(closest-side, rgba(14, 13, 15, 0.94) 0%, rgba(14, 13, 15, 0.8) 45%, rgba(14, 13, 15, 0) 100%);
+  }
+
+  /* The vortex sits above the copy on phones, so the copy needs a little more room. */
+  html body .rr-cine .rr-copy__body {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  /* On phones the copy already implies scrolling, so the prompt steps aside
+     rather than stacking on top of the paragraph. */
+  html body .rr-cine .rr-scroll-prompt {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------- */
+/* Section copy variants: the moon block can sit on either side.   */
+/* --------------------------------------------------------------- */
+
+html body .rr-cine .rr-copy--end {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+/* Mirror the scrim and the feature markers so the right block reads as the same system. */
+html body .rr-cine .rr-copy--end .rr-copy__features {
+  align-items: flex-end;
+  margin-left: auto;
+}
+
+html body .rr-cine .rr-copy--end .rr-copy__features li {
+  padding-left: 0;
+  padding-right: 1.15rem;
+}
+
+html body .rr-cine .rr-copy--end .rr-copy__features li::before {
+  left: auto;
+  right: 0;
+}
+
+html body .rr-cine .rr-copy--end .rr-copy__body {
+  margin-left: auto;
+}
+
+@media (max-width: 600px) {
+  /* On phones every block sits bottom-left: right alignment reads as broken. */
+  html body .rr-cine .rr-copy--end {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  html body .rr-cine .rr-copy--end .rr-copy__features {
+    align-items: flex-start;
+    margin-left: 0;
+  }
+
+  html body .rr-cine .rr-copy--end .rr-copy__features li {
+    padding-left: 1.15rem;
+    padding-right: 0;
+  }
+
+  html body .rr-cine .rr-copy--end .rr-copy__features li::before {
+    left: 0;
+    right: auto;
+  }
+
+  html body .rr-cine .rr-copy--end .rr-copy__body {
+    margin-left: 0;
+  }
+}
+
+html body .rr-cine .rr-copy--end .rr-copy__block::before {
+  left: auto;
+  right: -14rem;
+  background: radial-gradient(closest-side, rgba(14, 13, 15, 0.95) 0%, rgba(14, 13, 15, 0.85) 40%, rgba(14, 13, 15, 0.45) 70%, rgba(14, 13, 15, 0) 100%);
+}
+
+/* The feature list: plain, quiet, and never mistaken for a UI control. */
+html body .rr-cine .rr-copy__features {
+  margin: clamp(0.2rem, 0.8vh, 0.6rem) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.25rem, 0.7vh, 0.5rem);
+  max-width: 28rem;
+}
+
+html body .rr-cine .rr-copy__features li {
+  position: relative;
+  padding-left: 1.15rem;
+  font-size: clamp(0.8125rem, 0.95vw, 0.9375rem);
+  line-height: 1.5;
+  /* Silver, not cool grey: these sit at the edge of the scrim where paper passes behind. */
+  color: var(--rr-silver);
+}
+
+html body .rr-cine .rr-copy__features li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.4rem;
+  height: 1px;
+  background: var(--rr-warm-grey);
+}
+
+@media (max-width: 600px) {
+  html body .rr-cine .rr-copy--end .rr-copy__block::before {
+    right: auto;
+    left: -6rem;
+  }
+}
+
+/* --------------------------------------------------------------- */
+/* Header legibility: paper and moon both pass behind the fixed nav. */
+/* --------------------------------------------------------------- */
+
+/* A feathered band behind the header only. Keeps the nav readable over bright paper
+   without drawing a visible bar across the scene. */
+html body .rr-cine .rr-header::before {
+  content: '';
+  position: absolute;
+  inset: -2.5rem -3rem auto -3rem;
+  height: 12rem;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(14, 13, 15, 0.82) 0%, rgba(14, 13, 15, 0.55) 42%, rgba(14, 13, 15, 0) 100%);
+}
+
+html body .rr-cine .rr-nav__item {
+  text-shadow: 0 2px 6px rgba(14, 13, 15, 0.75);
+}

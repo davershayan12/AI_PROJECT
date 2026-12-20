@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react'
 import * as THREE from 'three'
 
-export type TextureKey = 'sky' | 'dawn' | 'earth' | 'crystals' | `paperClean${number}` | `paperScrambled${number}`
+export type TextureKey = 'sky' | 'dawn' | 'earth' | `paperClean${number}` | `paperScrambled${number}`
 
 export type TextureSet = Partial<Record<TextureKey, THREE.Texture>>
 
@@ -16,7 +16,6 @@ const TEXTURE_URLS: Array<[TextureKey, string]> = [
   ['sky', 'assets/textures/sky.webp'],
   ['dawn', 'assets/textures/dawn.webp'],
   ['earth', 'assets/textures/earth_night.jpg'],
-  ['crystals', 'assets/textures/snow_crystals.webp'],
   ...[0, 1, 2, 3].flatMap((i): Array<[TextureKey, string]> => [
     [`paperClean${i}`, `assets/textures/paper_clean_${i}.webp`],
     [`paperScrambled${i}`, `assets/textures/paper_scrambled_${i}.webp`],

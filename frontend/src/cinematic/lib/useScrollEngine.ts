@@ -34,7 +34,7 @@ function createDriver(index: number, onUpdate: () => void) {
       trigger: element,
       start: config.scrollStart,
       end: config.scrollEnd,
-      scrub: 1.5,
+      scrub: 0.1,
       onUpdate: onUpdate,
     },
   })
@@ -53,7 +53,7 @@ export function useScrollEngine(onFrame: (drivers: SectionDriver[]) => void) {
     window.scrollTo(0, 0)
 
     const lenis = new Lenis({
-      duration: 2,
+      duration: 0.5,
       easing: (t: number) => 1 - Math.pow(1 - t, 3),
       smoothWheel: true,
     })
@@ -61,7 +61,15 @@ export function useScrollEngine(onFrame: (drivers: SectionDriver[]) => void) {
     setScrollLocked(true)
 
     const tick = (time: number) => lenis.raf(time * 1000)
-    const onLenisScroll = () => ScrollTrigger.update()
+    const onLenisScroll = () => {
+      ScrollTrigger.update()
+      // Simple continuous loop: when the page reaches the bottom, ease back to the top.
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      if (max > 0 && window.scrollY >= max - 4) {
+        // Defer so we don't fight Lenis mid-frame.
+        window.setTimeout(() => lenis.scrollTo(0, { duration: 2.4 }), 60)
+      }
+    }
     lenis.on('scroll', onLenisScroll)
     gsap.ticker.add(tick)
     gsap.ticker.lagSmoothing(0)

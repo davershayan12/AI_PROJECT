@@ -39,13 +39,16 @@ const MOON_FRAGMENT = /* glsl */ `
     vec2 uv = vec2(fract(vUv.x + uTime * 0.004), vUv.y);
     vec3 surface = texture2D(uMap, uv).rgb;
 
-    // Light from the camera side, so the near face always reads.
-    float facing = clamp(dot(normalize(vNormalW), normalize(vViewDir)), 0.0, 1.0);
-    // Rim term: brightest where the sphere turns away.
-    float rim = pow(1.0 - facing, 2.6);
+    // Consistent key light from one direction, soft fill from the opposite side,
+    // and a gentle rim so the sphere keeps volume without harsh black shadows.
+    vec3 keyDir = normalize(vec3(0.55, 0.35, 0.75));
+    float key = clamp(dot(vNormalW, keyDir), 0.0, 1.0);
+    float fill = clamp(dot(vNormalW, normalize(vec3(-0.4, -0.2, -0.6))), 0.0, 1.0) * 0.28;
+    float facing = clamp(dot(vNormalW, vViewDir), 0.0, 1.0);
+    float rim = pow(1.0 - facing, 2.4);
 
-    vec3 lit = surface * (0.45 + 0.75 * facing);
-    lit += uGlowColor * rim * uGlowStrength;
+    vec3 lit = surface * (0.22 + 0.68 * key + fill);
+    lit += uGlowColor * rim * uGlowStrength * 0.12;
 
     // A soft halo just outside the silhouette, drawn on the same geometry.
     gl_FragColor = vec4(lit, 1.0);
@@ -102,7 +105,7 @@ export function createMoon(options: {
       uMap: { value: options.texture },
       uTime: { value: 0 },
       uGlowColor: { value: options.glowColour },
-      uGlowStrength: { value: 0.55 },
+      uGlowStrength: { value: 0.25 },
     },
   })
 
@@ -118,7 +121,7 @@ export function createMoon(options: {
     fragmentShader: HALO_FRAGMENT,
     uniforms: {
       uColor: { value: options.glowColour },
-      uStrength: { value: 0.75 },
+      uStrength: { value: 0.3 },
       uTime: { value: 0 },
     },
     transparent: true,

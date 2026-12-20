@@ -21,7 +21,7 @@ export type NavItem = {
 export const NAV: NavItem[] = [
   { id: 'reference', label: 'Reference', target: 'top', workspaceTab: 'related' },
   { id: 'check', label: 'Check research paper', target: { section: 1 }, workspaceTab: 'plagiarism' },
-  { id: 'improve', label: 'Improve research paper', target: { section: 3, extraViewports: 1 }, workspaceTab: 'improve' },
+  { id: 'improve', label: 'Improve research paper', target: { section: 2, extraViewports: 1 }, workspaceTab: 'improve' },
 ]
 
 export const BRAND = {
